@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifikasi - Temukan Barang</title>
+  <link rel="stylesheet" href="daftar-barang.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="role-nav.js"></script>
+  <script src="storage-notif.js"></script>
+  <style>
+    .notif-icon.processing {
+      background-color: #e5e7eb;
+      color: #1f2937;
+      border: 1.5px solid #6b7280;
+    }
+
+    .tahapan-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #273746;
+      margin-bottom: 4px;
+    }
+
+    .tahapan-step-logo {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .tahapan-step-logo.done {
+      background-color: #16a34a;
+      color: #ffffff;
+    }
+
+    .tahapan-step-logo.active-proc {
+      background-color: #e5e7eb;
+      color: #111827;
+      border: 1px solid #4b5563;
+    }
+
+    .proses-admin-note-box {
+      max-width: 420px;
+      margin: 0 auto 22px;
+      background-color: #ececec;
+      border-radius: 10px;
+      padding: 14px 18px;
+      text-align: left;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .proses-admin-note-box h4 {
+      font-size: 13px;
+      font-weight: 800;
+      color: #273746;
+      margin-bottom: 4px;
+    }
+
+    .proses-admin-note-box p {
+      font-size: 13px;
+      color: #36414b;
+      line-height: 1.45;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-container">
+    <!-- SIDEBAR NAVIGASI -->
+    <aside class="sidebar">
+      <nav class="nav-menu" id="sidebarNavMenu">
+        <a href="beranda.html" class="nav-item" id="navBeranda" data-page="beranda.html"><span>Beranda</span></a>
+        <a href="daftar-barang.html" class="nav-item" id="navDaftarBarang" data-page="daftar-barang.html"><span>Daftar barang</span></a>
+        <a href="Notifbar.html" class="nav-item active" id="navNotif" data-page="Notifbar.html"><span>Notifikasi</span></a>
+        <a href="profile.html" class="nav-item" id="navProfile" data-page="profile.html"><span>Profile</span></a>
+        <a href="admin.html" class="nav-item" id="navAdmin" data-page="admin.html"><span>Panel Admin</span></a>
+        <a href="laporan.html" class="nav-item" id="navLaporan" data-page="laporan.html"><span>Laporan</span></a>
+      </nav>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-content">
+      <!-- 1. DAFTAR NOTIFIKASI -->
+      <section id="notifListView">
+        <header class="subpage-header">
+          <button type="button" class="subpage-back-btn" id="btnBackHeader" aria-label="Kembali">
+            &larr;
+          </button>
+          <h1>Notifikasi</h1>
+        </header>
+
+        <div class="notif-wrapper" id="notifListContainer"></div>
+      </section>
+
+      <!-- 2. DETAIL BARANG -->
+      <section id="detailBarangView" style="display: none;">
+        <header class="detail-top-header">
+          <button type="button" class="detail-back-arrow" id="btnBackDetailArrow" aria-label="Kembali ke Notifikasi">
+            &larr;
+          </button>
+          <h1>Detail Barang</h1>
+        </header>
+
+        <div class="detail-panel">
+          <div class="detail-grid">
+            <div class="detail-left">
+              <div class="detail-photo-box" id="detailPhoto"></div>
+              <h2 class="detail-title" id="detailNama">-</h2>
+              <span class="detail-status-pill" id="detailStatus">-</span>
+            </div>
+
+            <div class="detail-right">
+              <h2 class="detail-info-title">Informasi Barang</h2>
+              <table class="detail-table">
+                <thead>
+                  <tr>
+                    <th>Keterangan</th>
+                    <th>Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="detailTableBody"></tbody>
+              </table>
+
+              <div class="detail-desc-box">
+                <h3>Deskripsi Barang</h3>
+                <p id="detailDeskripsi">-</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-actions">
+          <button type="button" class="btn-secondary-action" id="btnKembaliKeNotifDariDetail">Kembali ke Notifikasi</button>
+        </div>
+      </section>
+
+      <!-- 3. TAMPILAN PROSES VERIFIKASI (BARU / DIPROSES / PEMERIKSAAN) -->
+      <section id="prosesVerifView" style="display: none;">
+        <header class="subpage-header">
+          <button type="button" class="subpage-back-btn" id="btnBackProsesArrow" aria-label="Kembali ke Notifikasi">
+            &larr;
+          </button>
+          <h1>Proses Verifikasi</h1>
+        </header>
+
+        <div class="proses-verif-box">
+          <div class="proses-clock-logo" aria-hidden="true">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </div>
+          <h2 class="proses-judul" id="prosesJudulUtama">Sedang Diproses</h2>
+          <p class="proses-subjudul" id="prosesSubjudulUtama">Petugas sedang memeriksa kecocokan dan kepemilikan barang</p>
+
+          <div class="tahapan-card">
+            <h3>Tahapan Verifikasi</h3>
+
+            <div class="tahapan-item">
+              <div class="tahapan-line">
+                <span id="logoTahap1"></span>
+                <span>1. Laporan diterima</span>
+              </div>
+              <span class="tahapan-badge" id="badgeTahap1">Menunggu</span>
+            </div>
+
+            <div class="tahapan-item">
+              <div class="tahapan-line">
+                <span id="logoTahap2"></span>
+                <span>2. Pemeriksaan</span>
+              </div>
+              <span class="tahapan-badge" id="badgeTahap2">Menunggu</span>
+            </div>
+
+            <div class="tahapan-item">
+              <div class="tahapan-line">
+                <span id="logoTahap3"></span>
+                <span>3. Hasil verifikasi</span>
+              </div>
+              <span class="tahapan-badge" id="badgeTahap3">Menunggu pemeriksaan selesai</span>
+            </div>
+          </div>
+
+          <div class="proses-admin-note-box" id="prosesAdminNoteBox" style="display: none;">
+            <h4 id="prosesAdminNoteTitle">Laporan Diterima Admin!</h4>
+            <p id="prosesKeteranganAdmin"></p>
+          </div>
+
+          <div style="max-width: 420px; margin: 0 auto;">
+            <button type="button" class="hasil-btn-terang" id="btnKeBerandaDariProses">Kembali ke Beranda</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. TAMPILAN DETAIL HASIL TERVERIFIKASI (BERHASIL / TIDAK BERHASIL) -->
+      <section id="hasilVerifView" style="display: none;">
+        <header class="subpage-header">
+          <button type="button" class="subpage-back-btn" id="btnBackHasilArrow" aria-label="Kembali ke Notifikasi">
+            &larr;
+          </button>
+          <h1>Detail hasil Terverifikasi</h1>
+        </header>
+
+        <div class="hasil-verif-card">
+          <div class="hasil-top-center">
+            <div class="hasil-logo-bulat berhasil" id="hasilLogoBulat">
+              <i class="fa-solid fa-check" id="hasilLogoIkon"></i>
+            </div>
+            <h2 class="hasil-judul" id="hasilJudul">Kepemilikan Terverifikasi</h2>
+            <p class="hasil-subjudul" id="hasilSubjudul">Petugas telah mengonfirmasikan kepemilikan barang</p>
+          </div>
+
+          <div class="hasil-foto-box"></div>
+          <h3 class="hasil-nama-barang" id="hasilNamaBarang">-</h3>
+
+          <div class="hasil-baris-info">
+            <span class="hasil-label">Kode Barang</span>
+            <span class="hasil-nilai" id="hasilKodeBarang">-</span>
+          </div>
+          <div class="hasil-baris-info">
+            <span class="hasil-label">Lokasi</span>
+            <span class="hasil-nilai" id="hasilLokasi">-</span>
+          </div>
+          <div class="hasil-baris-info">
+            <span class="hasil-label">Status Verifikasi</span>
+            <span class="hasil-status-pill" id="hasilStatusPill">-</span>
+          </div>
+
+          <div class="hasil-kotak-catatan">
+            <h4 id="hasilCatatanJudul">Informasi Pengambilan</h4>
+            <p id="hasilCatatanIsi">-</p>
+          </div>
+
+          <button type="button" class="hasil-btn-gelap" id="btnKeDaftarBarangDariHasil" style="display: none;">Kembali ke Daftar Barang</button>
+          <button type="button" class="hasil-btn-terang" id="btnKeBerandaDariHasil">Kembali ke Beranda</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_ITEMS_KEY = "lostFoundCatalogItems";
+      const STORAGE_REPORTS_KEY = "lostFoundUserReports";
+      const STORAGE_NOTIF_KEY = "lostFoundAdminNotifs";
+      const SESSION_NOTIF_KEY = "lostFoundAdminNotifsSession";
+      const WINDOW_NAME_PREFIX = "LOST_FOUND_NOTIFS_V1::";
+
+      function sinkronkanNavbarRole() {
+        if (window.LostFoundRole && typeof window.LostFoundRole.applyRoleNav === "function") {
+          window.LostFoundRole.applyRoleNav();
+        }
+        let role = "user";
+        try {
+          const aktif = JSON.parse(localStorage.getItem("lostFoundActiveUser") || "null");
+          role = (aktif && aktif.role) ? aktif.role : (localStorage.getItem("lostFoundRole") || "user");
+        } catch (e) {
+          role = localStorage.getItem("lostFoundRole") || "user";
+        }
+        const isAdmin = String(role).trim().toLowerCase() === "admin";
+        ["navAdmin", "navLaporan"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.style.setProperty("display", isAdmin ? "" : "none", "important");
+          }
+        });
+      }
+
+      function simpanNotifSemuaMedia(list) {
+        const clean = Array.isArray(list) ? list : [];
+        if (window.LostFoundNotifStore && typeof window.LostFoundNotifStore.saveAll === "function") {
+          return window.LostFoundNotifStore.saveAll(clean);
+        }
+        const teks = JSON.stringify(clean);
+        try { localStorage.setItem(STORAGE_NOTIF_KEY, teks); } catch (e) {}
+        try { sessionStorage.setItem(SESSION_NOTIF_KEY, teks); } catch (e) {}
+        try { window.name = WINDOW_NAME_PREFIX + teks; } catch (e) {}
+        return clean;
+      }
+
+      function getCatalogData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_ITEMS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function getReportsData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_REPORTS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function getNotifData() {
+        if (window.LostFoundNotifStore && typeof window.LostFoundNotifStore.getAll === "function") {
+          const data = window.LostFoundNotifStore.getAll();
+          if (Array.isArray(data)) return data;
+        }
+        try {
+          const raw = localStorage.getItem(STORAGE_NOTIF_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function hapusNotifikasi(notifId) {
+        const current = getNotifData();
+        const updated = current.filter((n) => String(n.id) !== String(notifId));
+        simpanNotifSemuaMedia(updated);
+        renderNotifikasi();
+      }
+
+      function hideAllViews() {
+        document.getElementById("notifListView").style.display = "none";
+        document.getElementById("detailBarangView").style.display = "none";
+        document.getElementById("prosesVerifView").style.display = "none";
+        document.getElementById("hasilVerifView").style.display = "none";
+      }
+
+      function showListView() {
+        hideAllViews();
+        document.getElementById("notifListView").style.display = "block";
+        sinkronkanNavbarRole();
+        renderNotifikasi();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function cariBarang(itemId, notifObj) {
+        const catalog = getCatalogData();
+        let item = catalog.find((b) => String(b.id) === String(itemId));
+        if (!item && notifObj && notifObj.snapshot) {
+          item = notifObj.snapshot;
+        }
+        if (!item) {
+          item = {
+            id: itemId || "-",
+            kode: `BRG-${String(itemId || "0").padStart(3, "0")}`,
+            title: (notifObj && (notifObj.namaBarang || notifObj.title)) || "Barang",
+            status: "ditemukan",
+            location: (notifObj && notifObj.lokasi) || "-",
+            date: (notifObj && notifObj.tanggal) || "-",
+            deskripsi: (notifObj && notifObj.message) || "Tidak ada deskripsi tambahan."
+          };
+        }
+        return item;
+      }
+
+      function bukaDetailBarang(itemId, notifId) {
+        const notifs = getNotifData();
+        const notifObj = notifs.find((n) => String(n.id) === String(notifId));
+        const item = cariBarang(itemId, notifObj);
+
+        const nama = item.title || item.nama || "Barang";
+        const lokasi = item.location || item.lokasi || "-";
+        const tanggal = item.date || item.tanggal || "-";
+        const statusText = item.status === "hilang" ? "Hilang" : "Ditemukan";
+
+        document.getElementById("detailNama").textContent = nama;
+        document.getElementById("detailStatus").textContent = statusText;
+        document.getElementById("detailDeskripsi").textContent =
+          item.deskripsi || item.description || "Tidak ada deskripsi tambahan.";
+
+        document.getElementById("detailTableBody").innerHTML = `
+          <tr>
+            <td>Kode barang</td>
+            <td>${item.kode || `BRG-${String(item.id || "0").padStart(3, "0")}`}</td>
+          </tr>
+          <tr>
+            <td>Status barang</td>
+            <td>${statusText}</td>
+          </tr>
+          <tr>
+            <td>Lokasi</td>
+            <td>${lokasi}</td>
+          </tr>
+          <tr>
+            <td>Tanggal</td>
+            <td>${tanggal}</td>
+          </tr>
+        `;
+
+        hideAllViews();
+        document.getElementById("detailBarangView").style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function tentukanStatusProses(notifObj) {
+        const reports = getReportsData();
+        let laporanCocok = null;
+
+        if (notifObj && notifObj.reportId) {
+          laporanCocok = reports.find((r) => String(r.id) === String(notifObj.reportId));
+        }
+        if (!laporanCocok && notifObj && notifObj.itemId != null) {
+          laporanCocok = reports.find((r) => String(r.itemId) === String(notifObj.itemId));
+        }
+
+        const rawStatus =
+          (laporanCocok && laporanCocok.statusProses) ||
+          (notifObj && notifObj.statusProses) ||
+          "baru";
+
+        const s = String(rawStatus).toLowerCase();
+        if (s === "diverifikasi" || s === "verified" || s === "berhasil" || s === "success") {
+          return { mode: "berhasil", laporan: laporanCocok };
+        }
+        if (s === "ditolak" || s === "rejected" || s === "gagal" || s === "failed") {
+          return { mode: "gagal", laporan: laporanCocok };
+        }
+        if (s === "pemeriksaan" || s === "status_pemeriksaan") {
+          return { mode: "pemeriksaan", laporan: laporanCocok };
+        }
+        if (s === "diproses" || s === "proses" || s === "processing") {
+          return { mode: "diproses", laporan: laporanCocok };
+        }
+        return { mode: "baru", laporan: laporanCocok };
+      }
+
+      function setStepLogo(el, state) {
+        if (!el) return;
+        if (state === "done") {
+          el.className = "tahapan-step-logo done";
+          el.innerHTML = `<i class="fa-solid fa-check"></i>`;
+        } else if (state === "proc") {
+          el.className = "tahapan-step-logo active-proc";
+          el.innerHTML = `<i class="fa-solid fa-clock-rotate-left"></i>`;
+        } else {
+          el.className = "";
+          el.innerHTML = "";
+        }
+      }
+
+      function bukaProsesLaporan(notifObj) {
+        const { mode, laporan } = tentukanStatusProses(notifObj);
+        const item = cariBarang(notifObj && notifObj.itemId, notifObj);
+        const catatanAdmin =
+          (laporan && laporan.catatanPetugas) ||
+          (notifObj && notifObj.catatanPetugas) ||
+          "";
+
+        if (mode === "baru" || mode === "diproses" || mode === "pemeriksaan") {
+          const logo1 = document.getElementById("logoTahap1");
+          const logo2 = document.getElementById("logoTahap2");
+          const logo3 = document.getElementById("logoTahap3");
+          const badge1 = document.getElementById("badgeTahap1");
+          const badge2 = document.getElementById("badgeTahap2");
+          const badge3 = document.getElementById("badgeTahap3");
+          const noteBox = document.getElementById("prosesAdminNoteBox");
+          const noteTitle = document.getElementById("prosesAdminNoteTitle");
+          const noteText = document.getElementById("prosesKeteranganAdmin");
+
+          if (mode === "baru") {
+            setStepLogo(logo1, "none");
+            setStepLogo(logo2, "none");
+            setStepLogo(logo3, "none");
+            badge1.textContent = "Menunggu";
+            badge2.textContent = "Menunggu";
+            badge3.textContent = "Menunggu pemeriksaan selesai";
+            noteBox.style.display = "none";
+          } else if (mode === "diproses") {
+            setStepLogo(logo1, "done");
+            setStepLogo(logo2, "proc");
+            setStepLogo(logo3, "none");
+            badge1.textContent = "Selesai";
+            badge2.textContent = "Sedang diproses";
+            badge3.textContent = "Menunggu pemeriksaan selesai";
+            noteBox.style.display = "block";
+            noteTitle.textContent = "Laporan Diterima Admin!";
+            noteText.textContent =
+              catatanAdmin || "Laporan sudah diterima admin dan sedang dalam tahap pemeriksaan.";
+          } else {
+            setStepLogo(logo1, "done");
+            setStepLogo(logo2, "done");
+            setStepLogo(logo3, "proc");
+            badge1.textContent = "Selesai";
+            badge2.textContent = "Selesai";
+            badge3.textContent = "Sedang diproses";
+            noteBox.style.display = "block";
+            noteTitle.textContent = "Status Pemeriksaan";
+            noteText.textContent =
+              catatanAdmin || "Pemeriksaan selesai dan hasil verifikasi sedang diproses oleh petugas.";
+          }
+
+          hideAllViews();
+          document.getElementById("prosesVerifView").style.display = "block";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        const nama =
+          (laporan && laporan.namaBarang) ||
+          item.title ||
+          item.nama ||
+          "Barang";
+        const kode =
+          (laporan && laporan.kodeBarang) ||
+          item.kode ||
+          `BRG-${String(item.id || "0").padStart(3, "0")}`;
+        const lokasi =
+          (laporan && laporan.lokasi) ||
+          item.location ||
+          item.lokasi ||
+          "-";
+
+        const logoBulat = document.getElementById("hasilLogoBulat");
+        const logoIkon = document.getElementById("hasilLogoIkon");
+        const btnDaftarBarang = document.getElementById("btnKeDaftarBarangDariHasil");
+
+        document.getElementById("hasilNamaBarang").textContent = nama;
+        document.getElementById("hasilKodeBarang").textContent = kode;
+        document.getElementById("hasilLokasi").textContent = lokasi;
+
+        if (mode === "berhasil") {
+          logoBulat.className = "hasil-logo-bulat berhasil";
+          logoIkon.className = "fa-solid fa-check";
+          document.getElementById("hasilJudul").textContent = "Kepemilikan Terverifikasi";
+          document.getElementById("hasilSubjudul").textContent = "Petugas telah mengonfirmasikan kepemilikan barang";
+          document.getElementById("hasilStatusPill").textContent = "Sesuai";
+          document.getElementById("hasilCatatanJudul").textContent = "Informasi Pengambilan";
+          document.getElementById("hasilCatatanIsi").textContent =
+            catatanAdmin ||
+            "Silahkan Datang ke Tata Usaha (TU) sekolah untuk mengambil barang. Tunjukkan Informasi Ini kepada petugas.";
+          btnDaftarBarang.style.display = "none";
+        } else {
+          logoBulat.className = "hasil-logo-bulat gagal";
+          logoIkon.className = "fa-solid fa-xmark";
+          document.getElementById("hasilJudul").textContent = "Verifikasi Tidak Berhasil";
+          document.getElementById("hasilSubjudul").textContent = "Maaf kepemilikan barang belum dapat dikonfirmasikan oleh petugas";
+          document.getElementById("hasilStatusPill").textContent = "Tidak Sesuai";
+          document.getElementById("hasilCatatanJudul").textContent = "Keterangan petugas";
+          document.getElementById("hasilCatatanIsi").textContent =
+            catatanAdmin ||
+            "Informasi kepemilikan yang diberikan belum sesuai dengan hasil pemeriksaan";
+          btnDaftarBarang.style.display = "block";
+        }
+
+        hideAllViews();
+        document.getElementById("hasilVerifView").style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderNotifikasi() {
+        const container = document.getElementById("notifListContainer");
+        if (!container) return;
+
+        const list = getNotifData();
+        if (!list || list.length === 0) {
+          container.innerHTML = `<div class="notif-empty-box">Belum ada notifikasi.</div>`;
+          return;
+        }
+
+        container.innerHTML = list
+          .map((n) => {
+            const isLaporan = n.kind === "report" || Boolean(n.reportId);
+            const deleteBtnHtml = `
+              <button
+                type="button"
+                class="notif-delete-btn"
+                data-delete-notif-id="${n.id || ""}"
+                title="Hapus notifikasi"
+                aria-label="Hapus notifikasi"
+              >&times;</button>
+            `;
+
+            if (isLaporan) {
+              const { mode } = tentukanStatusProses(n);
+              let iconHtml = `<i class="fa-solid fa-clock-rotate-left"></i>`;
+              let iconClass = "processing";
+
+              if (mode === "gagal") {
+                iconHtml = `&#10005;`;
+                iconClass = "failed";
+              } else if (mode === "berhasil") {
+                iconHtml = `&#10003;`;
+                iconClass = "success";
+              }
+
+              return `
+                <article class="notif-card-item" data-notif-id="${n.id || ""}">
+                  ${deleteBtnHtml}
+                  <div class="notif-card-top">
+                    <span class="notif-icon ${iconClass}" aria-hidden="true">${iconHtml}</span>
+                    <div class="notif-content">
+                      <h2 class="notif-title">${n.title || "Laporan Barang"}</h2>
+                      <p class="notif-desc">${n.message || ""}</p>
+                    </div>
+                  </div>
+                  <div class="notif-btn-group">
+                    <button
+                      type="button"
+                      class="notif-action-btn btn-lihat-info"
+                      data-item-id="${n.itemId ?? ""}"
+                      data-notif-id="${n.id || ""}"
+                    >
+                      Lihat Informasi Barang
+                    </button>
+                    <button
+                      type="button"
+                      class="notif-action-btn btn-buka-proses"
+                      data-item-id="${n.itemId ?? ""}"
+                      data-notif-id="${n.id || ""}"
+                    >
+                      Buka Proses Laporan
+                    </button>
+                  </div>
+                </article>
+              `;
+            }
+
+            return `
+              <article class="notif-card-item" data-notif-id="${n.id || ""}">
+                ${deleteBtnHtml}
+                <div class="notif-card-top">
+                  <span class="notif-icon success" aria-hidden="true">&#10003;</span>
+                  <div class="notif-content">
+                    <h2 class="notif-title">${n.title || "Barang baru ditambahkan"}</h2>
+                    <p class="notif-desc">${n.message || ""}</p>
+                  </div>
+                </div>
+                <div class="notif-btn-group">
+                  <button
+                    type="button"
+                    class="notif-action-btn btn-lihat-info"
+                    data-item-id="${n.itemId ?? ""}"
+                    data-notif-id="${n.id || ""}"
+                  >
+                    Lihat Informasi Barang
+                  </button>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        sinkronkanNavbarRole();
+        renderNotifikasi();
+
+        const container = document.getElementById("notifListContainer");
+        if (container) {
+          container.addEventListener("click", (e) => {
+            const btnDelete = e.target.closest(".notif-delete-btn[data-delete-notif-id]");
+            if (btnDelete) {
+              hapusNotifikasi(btnDelete.dataset.deleteNotifId);
+              return;
+            }
+
+            const btnInfo = e.target.closest(".btn-lihat-info");
+            if (btnInfo) {
+              bukaDetailBarang(btnInfo.dataset.itemId, btnInfo.dataset.notifId);
+              return;
+            }
+
+            const btnProses = e.target.closest(".btn-buka-proses");
+            if (btnProses) {
+              const notifObj = getNotifData().find(
+                (n) => String(n.id) === String(btnProses.dataset.notifId)
+              );
+              bukaProsesLaporan(notifObj || { itemId: btnProses.dataset.itemId });
+            }
+          });
+        }
+
+        document.getElementById("btnBackHeader").addEventListener("click", () => {
+          window.location.href = "beranda.html";
+        });
+        document.getElementById("btnBackDetailArrow").addEventListener("click", showListView);
+        document.getElementById("btnKembaliKeNotifDariDetail").addEventListener("click", showListView);
+        document.getElementById("btnBackProsesArrow").addEventListener("click", showListView);
+        document.getElementById("btnBackHasilArrow").addEventListener("click", showListView);
+
+        document.getElementById("btnKeBerandaDariProses").addEventListener("click", () => {
+          window.location.href = "beranda.html";
+        });
+        document.getElementById("btnKeDaftarBarangDariHasil").addEventListener("click", () => {
+          window.location.href = "daftar-barang.html";
+        });
+        document.getElementById("btnKeBerandaDariHasil").addEventListener("click", () => {
+          window.location.href = "beranda.html";
+        });
+
+        window.addEventListener("pageshow", () => {
+          sinkronkanNavbarRole();
+          renderNotifikasi();
+        });
+
+        window.addEventListener("storage", (e) => {
+          if (
+            e.key === STORAGE_NOTIF_KEY ||
+            e.key === STORAGE_ITEMS_KEY ||
+            e.key === STORAGE_REPORTS_KEY
+          ) {
+            renderNotifikasi();
+          }
+          if (e.key === "lostFoundRole" || e.key === "lostFoundActiveUser") {
+            sinkronkanNavbarRole();
+          }
+        });
+      });
+    })();
+  </script>
+
+</body>
+</html>

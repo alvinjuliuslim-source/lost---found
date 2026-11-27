@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Barang - Temukan Barang</title>
+  <link rel="stylesheet" href="daftar-barang.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="role-nav.js"></script>
+  <script src="storage-notif.js"></script>
+</head>
+<body>
+
+  <div class="dashboard-container">
+    <!-- SIDEBAR NAVIGASI -->
+    <aside class="sidebar">
+      <nav class="nav-menu" id="sidebarNavMenu">
+        <a href="beranda.html" class="nav-item" id="navBeranda" data-page="beranda.html"><span>Beranda</span></a>
+        <a href="daftar-barang.html" class="nav-item active" id="navDaftarBarang" data-page="daftar-barang.html"><span>Daftar barang</span></a>
+        <a href="Notifbar.html" class="nav-item" id="navNotif" data-page="Notifbar.html"><span>Notifikasi</span></a>
+        <a href="profile.html" class="nav-item" id="navProfile" data-page="profile.html"><span>Profile</span></a>
+        <a href="admin.html" class="nav-item" id="navAdmin" data-page="admin.html"><span>Panel Admin</span></a>
+        <a href="laporan.html" class="nav-item" id="navLaporan" data-page="laporan.html"><span>Proses Laporan</span></a>
+      </nav>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-content">
+      <!-- 1. TAMPILAN DAFTAR BARANG -->
+      <div id="daftarBarangView">
+        <header class="page-header">
+          <div>
+            <h1>Daftar Barang</h1>
+            <p>Telusuri seluruh barang hilang dan ditemukan yang tercatat di sistem</p>
+          </div>
+          <div class="header-icons">
+            <a href="Notifbar.html" class="icon-btn" id="btnTopNotif" aria-label="Notifikasi" title="Notifikasi">
+              <i class="fa-solid fa-bell"></i>
+            </a>
+            <a href="profile.html" class="icon-btn profile-icon" id="btnTopProfile" aria-label="Profil" title="Profil">
+              <i class="fa-solid fa-user-tie"></i>
+            </a>
+          </div>
+        </header>
+
+        <!-- PENCARIAN -->
+        <div class="search-container">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Cari nama barang, lokasi, atau deskripsi...">
+          </div>
+        </div>
+
+        <!-- FILTER KATEGORI & STATUS -->
+        <div class="filter-bar">
+          <div class="filter-group">
+            <button type="button" class="filter-btn active" data-category="semua">Semua</button>
+            <button type="button" class="filter-btn" data-category="alat-tulis">Alat tulis</button>
+            <button type="button" class="filter-btn" data-category="tas">Tas</button>
+            <button type="button" class="filter-btn" data-category="botol">Botol</button>
+            <button type="button" class="filter-btn" data-category="lainnya">Lainnya</button>
+          </div>
+
+          <div class="status-group">
+            <button type="button" class="status-btn active" data-status="semua">Semua Status</button>
+            <button type="button" class="status-btn" data-status="ditemukan">Ditemukan</button>
+            <button type="button" class="status-btn" data-status="hilang">Hilang</button>
+          </div>
+        </div>
+
+        <!-- GRID KATALOG 3 KOLOM -->
+        <section class="items-grid" id="itemsGrid"></section>
+      </div>
+
+      <!-- 2. TAMPILAN DETAIL BARANG -->
+      <div id="detailView" style="display: none;">
+        <header class="detail-top-header">
+          <button type="button" class="detail-back-arrow" id="backDetailArrow" aria-label="Kembali">
+            &larr;
+          </button>
+          <h1>Detail Barang</h1>
+        </header>
+
+        <section class="detail-panel">
+          <div class="detail-grid">
+            <div class="detail-left">
+              <div class="detail-photo-box" id="detailPhoto"></div>
+              <h2 class="detail-title" id="detailNama">-</h2>
+              <span class="detail-status-pill" id="detailStatus">-</span>
+            </div>
+
+            <div class="detail-right">
+              <h2 class="detail-info-title">Informasi Barang</h2>
+              <table class="detail-table">
+                <thead>
+                  <tr>
+                    <th>Keterangan</th>
+                    <th>Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="detailTableBody"></tbody>
+              </table>
+
+              <div class="detail-desc-box">
+                <h3>Deskripsi Barang</h3>
+                <p id="detailDeskripsi">-</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="laporan-box" id="formLaporanBox" style="display: none;">
+          <h3>Buat Laporan Barang Hilang</h3>
+          <form id="formLaporanHilang">
+            <div class="laporan-form-grid">
+              <input type="text" class="laporan-input" id="pelaporNama" placeholder="Nama pelapor / siswa" required>
+              <input type="text" class="laporan-input" id="pelaporKontak" placeholder="Kelas / No. HP" required>
+            </div>
+            <textarea class="laporan-textarea" id="pelaporCatatan" placeholder="Tambahkan ciri-ciri tambahan atau kronologi kehilangan..." required></textarea>
+            <button type="submit" class="btn-primary-action">Kirim Laporan</button>
+          </form>
+        </section>
+
+        <div class="detail-actions">
+          <button type="button" class="btn-secondary-action" id="btnKembaliDetail">Kembali ke Daftar Barang</button>
+          <button type="button" class="btn-primary-action" id="btnAksiLaporan">Laporkan Barang Hilang</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      function sinkronkanNavbarRole() {
+        if (window.LostFoundRole && typeof window.LostFoundRole.applyRoleNav === "function") {
+          window.LostFoundRole.applyRoleNav();
+        }
+        let role = "user";
+        try {
+          const aktif = JSON.parse(localStorage.getItem("lostFoundActiveUser") || "null");
+          role = (aktif && aktif.role) ? aktif.role : (localStorage.getItem("lostFoundRole") || "user");
+        } catch (e) {
+          role = localStorage.getItem("lostFoundRole") || "user";
+        }
+        const isAdmin = String(role).trim().toLowerCase() === "admin";
+        ["navAdmin", "navLaporan"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.style.setProperty("display", isAdmin ? "" : "none", "important");
+          }
+        });
+      }
+
+      sinkronkanNavbarRole();
+      if (window.LostFoundNotifStore && typeof window.LostFoundNotifStore.getAll === "function") {
+        window.LostFoundNotifStore.getAll();
+      }
+
+      const STORAGE_ITEMS_KEY = "lostFoundCatalogItems";
+
+      const defaultItems = [
+        {
+          id: 1,
+          kode: "BRG-001",
+          nama: "Alat Gambar",
+          kategori: "alat-tulis",
+          status: "hilang",
+          lokasi: "Ruang Kelas XI TKJ 2",
+          tanggal: "18 Nov 2026",
+          deskripsi: "Satu set penggaris dan map gambar biru."
+        },
+        {
+          id: 2,
+          kode: "BRG-002",
+          nama: "Gunting",
+          kategori: "alat-tulis",
+          status: "ditemukan",
+          lokasi: "Kantin",
+          tanggal: "17 Nov 2026",
+          deskripsi: "Gunting gagang plastik hitam di meja kasir."
+        },
+        {
+          id: 3,
+          kode: "BRG-003",
+          nama: "Tas Hitam",
+          kategori: "tas",
+          status: "hilang",
+          lokasi: "Ruang Kelas XI TKJ 2",
+          tanggal: "18 Nov 2026",
+          deskripsi: "Tas ransel hitam dengan resleting depan terbuka."
+        },
+        {
+          id: 4,
+          kode: "BRG-004",
+          nama: "Tas Pink",
+          kategori: "tas",
+          status: "ditemukan",
+          lokasi: "Kantin",
+          tanggal: "17 Nov 2026",
+          deskripsi: "Tas selempang warna pink diletakkan di kursi pojok."
+        },
+        {
+          id: 5,
+          kode: "BRG-005",
+          nama: "Botol Minum",
+          kategori: "botol",
+          status: "ditemukan",
+          lokasi: "Ruang Kelas XI TKJ 2",
+          tanggal: "18 Nov 2026",
+          deskripsi: "Botol minum plastik ukuran 600 ml."
+        },
+        {
+          id: 6,
+          kode: "BRG-006",
+          nama: "Tumbler",
+          kategori: "botol",
+          status: "hilang",
+          lokasi: "Kantin",
+          tanggal: "17 Nov 2026",
+          deskripsi: "Tumbler stainless abu-abu dengan tutup ulir."
+        },
+        {
+          id: 7,
+          kode: "BRG-007",
+          nama: "Airpods",
+          kategori: "lainnya",
+          status: "ditemukan",
+          lokasi: "Ruang TU",
+          tanggal: "19 Nov 2026",
+          deskripsi: "Earphone nirkabel warna putih dengan case pengisi daya."
+        },
+        {
+          id: 8,
+          kode: "BRG-008",
+          nama: "Jaket Hoodie",
+          kategori: "lainnya",
+          status: "ditemukan",
+          lokasi: "Lapangan Sekolah",
+          tanggal: "19 Nov 2026",
+          deskripsi: "Jaket hoodie polos tertinggal di bangku dekat lapangan."
+        }
+      ];
+
+      function normalisasiItem(item, index) {
+        return {
+          id: item.id ?? index + 1,
+          kode: item.kode || `BRG-${String(item.id ?? index + 1).padStart(3, "0")}`,
+          nama: item.nama || item.title || "Barang",
+          kategori: item.kategori || item.category || "lainnya",
+          status: (item.status || "ditemukan").toLowerCase(),
+          lokasi: item.lokasi || item.location || "-",
+          tanggal: item.tanggal || item.date || "-",
+          deskripsi: item.deskripsi || item.description || ""
+        };
+      }
+
+      function muatDaftarBarang() {
+        try {
+          const raw = localStorage.getItem(STORAGE_ITEMS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed.map(normalisasiItem);
+            }
+          }
+        } catch (err) {}
+
+        const awal = defaultItems.map(normalisasiItem);
+        try {
+          localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(awal));
+        } catch (err) {}
+        return awal;
+      }
+
+      let itemsData = muatDaftarBarang();
+      let barangAktif = null;
+
+      const daftarBarangView = document.getElementById("daftarBarangView");
+      const detailView = document.getElementById("detailView");
+
+      const itemsGrid = document.getElementById("itemsGrid");
+      const searchInput = document.getElementById("searchInput");
+      const categoryButtons = document.querySelectorAll(".filter-btn[data-category]");
+      const statusButtons = document.querySelectorAll(".status-btn[data-status]");
+
+      const navDaftarBarang = document.getElementById("navDaftarBarang");
+      const navNotif = document.getElementById("navNotif");
+      const btnTopNotif = document.getElementById("btnTopNotif");
+      const navProfile = document.getElementById("navProfile");
+      const btnTopProfile = document.getElementById("btnTopProfile");
+      const backDetailArrow = document.getElementById("backDetailArrow");
+      const btnKembaliDetail = document.getElementById("btnKembaliDetail");
+
+      const btnAksiLaporan = document.getElementById("btnAksiLaporan");
+      const formLaporanBox = document.getElementById("formLaporanBox");
+      const formLaporanHilang = document.getElementById("formLaporanHilang");
+
+      function setActiveNav(target) {
+        document.querySelectorAll(".sidebar .nav-item").forEach((el) => el.classList.remove("active"));
+        if (target) target.classList.add("active");
+        sinkronkanNavbarRole();
+      }
+
+      function showView(viewEl, activeNavEl = navDaftarBarang) {
+        daftarBarangView.style.display = "none";
+        detailView.style.display = "none";
+        if (formLaporanBox) formLaporanBox.style.display = "none";
+
+        viewEl.style.display = "block";
+        setActiveNav(activeNavEl);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function formatStatusLabel(status) {
+        return status === "ditemukan" ? "Ditemukan" : "Hilang";
+      }
+
+      function renderItems() {
+        if (!itemsGrid) return;
+
+        const activeCategory = document.querySelector(".filter-btn.active")?.dataset.category || "semua";
+        const activeStatus = document.querySelector(".status-btn.active")?.dataset.status || "semua";
+        const keyword = searchInput ? searchInput.value.trim().toLowerCase() : "";
+
+        const filtered = itemsData.filter((item) => {
+          const matchCategory = activeCategory === "semua" || item.kategori === activeCategory;
+          const matchStatus = activeStatus === "semua" || item.status === activeStatus;
+          const matchSearch =
+            item.nama.toLowerCase().includes(keyword) ||
+            item.lokasi.toLowerCase().includes(keyword) ||
+            item.kode.toLowerCase().includes(keyword) ||
+            item.deskripsi.toLowerCase().includes(keyword);
+
+          return matchCategory && matchStatus && matchSearch;
+        });
+
+        if (filtered.length === 0) {
+          itemsGrid.innerHTML = `<p class="empty-message">Tidak ada barang yang sesuai dengan pencarian atau filter.</p>`;
+          return;
+        }
+
+        itemsGrid.innerHTML = filtered
+          .map(
+            (item) => `
+            <article class="item-card">
+              <div class="item-image-placeholder"></div>
+              <div class="item-details">
+                <div class="card-top">
+                  <h3>${item.nama}</h3>
+                  <span class="status-badge">${formatStatusLabel(item.status)}</span>
+                </div>
+                <p class="item-meta">
+                  <i class="fa-solid fa-location-dot"></i> ${item.lokasi}
+                </p>
+                <p class="item-meta">
+                  <i class="fa-regular fa-calendar"></i> ${item.tanggal}
+                </p>
+                <p class="item-desc">${item.deskripsi}</p>
+                <div class="card-footer">
+                  <a href="#" class="card-detail-link" data-id="${item.id}">Lihat Detail &rarr;</a>
+                </div>
+              </div>
+            </article>
+          `
+          )
+          .join("");
+      }
+
+      function bukaDetailBarang(idBarang) {
+        const item = itemsData.find((b) => String(b.id) === String(idBarang));
+        if (!item) return;
+
+        barangAktif = item;
+        const isDitemukan = item.status === "ditemukan";
+
+        document.getElementById("detailNama").textContent = item.nama;
+        document.getElementById("detailStatus").textContent = formatStatusLabel(item.status);
+        document.getElementById("detailDeskripsi").textContent =
+          item.deskripsi || "Tidak ada deskripsi tambahan.";
+
+        document.getElementById("detailTableBody").innerHTML = `
+          <tr>
+            <td>Kode barang</td>
+            <td>${item.kode}</td>
+          </tr>
+          <tr>
+            <td>Jenis laporan</td>
+            <td>${isDitemukan ? "Barang Ditemukan" : "Barang Hilang"}</td>
+          </tr>
+          <tr>
+            <td>Lokasi</td>
+            <td>${item.lokasi}</td>
+          </tr>
+          <tr>
+            <td>Tanggal</td>
+            <td>${item.tanggal}</td>
+          </tr>
+        `;
+
+        btnAksiLaporan.textContent = isDitemukan ? "Dilaporkan ke TU" : "Laporkan Barang Hilang";
+        showView(detailView, navDaftarBarang);
+      }
+
+      categoryButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          categoryButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderItems();
+        });
+      });
+
+      statusButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          statusButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderItems();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener("input", renderItems);
+      }
+
+      if (itemsGrid) {
+        itemsGrid.addEventListener("click", (e) => {
+          const link = e.target.closest(".card-detail-link");
+          if (!link) return;
+          e.preventDefault();
+          bukaDetailBarang(link.dataset.id);
+        });
+      }
+
+      if (navDaftarBarang) {
+        navDaftarBarang.addEventListener("click", (e) => {
+          e.preventDefault();
+          showView(daftarBarangView, navDaftarBarang);
+        });
+      }
+
+      if (navNotif) {
+        navNotif.addEventListener("click", (e) => {
+          e.preventDefault();
+          window.location.href = "Notifbar.html";
+        });
+      }
+
+      if (btnTopNotif) {
+        btnTopNotif.addEventListener("click", (e) => {
+          e.preventDefault();
+          window.location.href = "Notifbar.html";
+        });
+      }
+
+      if (navProfile) {
+        navProfile.addEventListener("click", (e) => {
+          e.preventDefault();
+          window.location.href = "profile.html";
+        });
+      }
+
+      if (btnTopProfile) {
+        btnTopProfile.addEventListener("click", (e) => {
+          e.preventDefault();
+          window.location.href = "profile.html";
+        });
+      }
+
+      if (backDetailArrow) {
+        backDetailArrow.addEventListener("click", () => showView(daftarBarangView, navDaftarBarang));
+      }
+      if (btnKembaliDetail) {
+        btnKembaliDetail.addEventListener("click", () => showView(daftarBarangView, navDaftarBarang));
+      }
+
+      if (btnAksiLaporan) {
+        btnAksiLaporan.addEventListener("click", () => {
+          if (!barangAktif) return;
+          if (barangAktif.status === "ditemukan") {
+            alert(`Barang "${barangAktif.nama}" tercatat sudah dilaporkan ke TU.`);
+          } else {
+            formLaporanBox.style.display = formLaporanBox.style.display === "none" ? "block" : "none";
+          }
+        });
+      }
+
+      if (formLaporanHilang) {
+        formLaporanHilang.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!barangAktif) return;
+
+          const namaPelapor = document.getElementById("pelaporNama").value.trim();
+          const catatan = document.getElementById("pelaporCatatan").value.trim();
+
+          barangAktif.deskripsi = `${barangAktif.deskripsi} [Laporan oleh ${namaPelapor}: ${catatan}]`.trim();
+          document.getElementById("detailDeskripsi").textContent = barangAktif.deskripsi;
+
+          try {
+            localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(itemsData));
+          } catch (err) {}
+
+          formLaporanHilang.reset();
+          formLaporanBox.style.display = "none";
+          renderItems();
+          alert(`Laporan kehilangan untuk "${barangAktif.nama}" berhasil dicatat.`);
+        });
+      }
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === STORAGE_ITEMS_KEY) {
+          itemsData = muatDaftarBarang();
+          renderItems();
+        }
+        if (e.key === "lostFoundRole" || e.key === "lostFoundActiveUser") {
+          sinkronkanNavbarRole();
+        }
+      });
+
+      renderItems();
+    });
+  </script>
+
+</body>
+</html>

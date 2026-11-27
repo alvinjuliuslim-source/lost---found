@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin - Lost and Found</title>
+  <link rel="stylesheet" href="daftar-barang.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="role-nav.js"></script>
+  <script src="storage-notif.js"></script>
+  <style>
+    .admin-toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+    }
+
+    .admin-toast {
+      background-color: #ffffff;
+      border-left: 4px solid #2e9e44;
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      animation: fadeSlideIn 0.2s ease;
+    }
+
+    .admin-toast-icon {
+      color: #2e9e44;
+      font-size: 16px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .admin-toast-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .admin-toast-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 2px;
+    }
+
+    .admin-toast-desc {
+      font-size: 12px;
+      color: #4b5563;
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+
+    .admin-toast-link {
+      font-size: 12px;
+      font-weight: 700;
+      color: #2563eb;
+      text-decoration: none;
+    }
+
+    .admin-toast-link:hover {
+      text-decoration: underline;
+    }
+
+    .admin-toast-close {
+      background: transparent;
+      border: none;
+      color: #6b7280;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
+    .admin-toast-close:hover {
+      color: #111827;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="admin-toast-container" id="adminToastContainer" aria-live="polite"></div>
+
+  <div class="dashboard-container">
+    <!-- SIDEBAR NAVIGASI -->
+    <aside class="sidebar">
+      <nav class="nav-menu">
+        <a href="beranda.html" class="nav-item" id="navBeranda" data-page="beranda.html"><span>Beranda</span></a>
+        <a href="daftar-barang.html" class="nav-item" id="navDaftarBarang" data-page="daftar-barang.html"><span>Daftar barang</span></a>
+        <a href="Notifbar.html" class="nav-item" id="navNotif" data-page="Notifbar.html"><span>Notifikasi</span></a>
+        <a href="profile.html" class="nav-item" id="navProfile" data-page="profile.html"><span>Profile</span></a>
+        <a href="admin.html" class="nav-item active" id="navAdmin" data-page="admin.html"><span>Panel Admin</span></a>
+        <a href="laporan.html" class="nav-item" id="navProsesLaporan" data-page="laporan.html"><span>Proses Laporan</span></a>
+      </nav>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-content">
+      <header class="page-header">
+        <div>
+          <h1>Panel Admin Barang</h1>
+          <p>Kelola data barang hilang dan ditemukan serta pantau laporan masuk</p>
+        </div>
+        <div class="admin-header-actions">
+          <button type="button" class="btn-secondary-action" id="btnResetCatalog">Reset Data Awal</button>
+          <a href="proses-laporan.html" class="btn-primary-action admin-link-btn">Buka Proses Laporan</a>
+        </div>
+      </header>
+
+      <!-- STATISTIK RINGKAS -->
+      <section class="admin-stats-grid">
+        <div class="admin-stat-card">
+          <span>Total Barang</span>
+          <strong id="statTotal">0</strong>
+        </div>
+        <div class="admin-stat-card">
+          <span>Barang Hilang</span>
+          <strong id="statHilang">0</strong>
+        </div>
+        <div class="admin-stat-card">
+          <span>Barang Ditemukan</span>
+          <strong id="statDitemukan">0</strong>
+        </div>
+        <div class="admin-stat-card">
+          <span>Laporan Pengguna</span>
+          <strong id="statLaporan">0</strong>
+        </div>
+      </section>
+
+      <!-- GRID FORM & TABEL KELOLA BARANG -->
+      <section class="admin-main-grid">
+        <!-- FORM TAMBAH / EDIT BARANG -->
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h2 id="formTitle">Tambah Barang Baru</h2>
+            <button type="button" class="btn-secondary-action btn-sm" id="btnBatalEdit" style="display: none;">Batal</button>
+          </div>
+
+          <form id="adminItemForm" class="admin-form">
+            <input type="hidden" id="editItemId">
+
+            <div class="admin-form-group">
+              <label for="itemKode">Kode Barang</label>
+              <input type="text" id="itemKode" placeholder="Contoh: BRG-009" required>
+            </div>
+
+            <div class="admin-form-group">
+              <label for="itemNama">Nama Barang</label>
+              <input type="text" id="itemNama" placeholder="Contoh: Kunci Motor" required>
+            </div>
+
+            <div class="admin-form-row">
+              <div class="admin-form-group">
+                <label for="itemKategori">Kategori</label>
+                <select id="itemKategori">
+                  <option value="alat-tulis">Alat Tulis</option>
+                  <option value="tas">Tas</option>
+                  <option value="botol">Botol</option>
+                  <option value="lainnya">Lainnya</option>
+                </select>
+              </div>
+
+              <div class="admin-form-group">
+                <label for="itemStatus">Status</label>
+                <select id="itemStatus">
+                  <option value="ditemukan">Ditemukan</option>
+                  <option value="hilang">Hilang</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="admin-form-row">
+              <div class="admin-form-group">
+                <label for="itemLokasi">Lokasi</label>
+                <input type="text" id="itemLokasi" placeholder="Contoh: Ruang TU" required>
+              </div>
+
+              <div class="admin-form-group">
+                <label for="itemTanggal">Tanggal</label>
+                <input type="text" id="itemTanggal" placeholder="Contoh: 20 Nov 2026" required>
+              </div>
+            </div>
+
+            <div class="admin-form-group">
+              <label for="itemDeskripsi">Deskripsi Barang</label>
+              <textarea id="itemDeskripsi" rows="3" placeholder="Tuliskan ciri-ciri atau detail barang..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary-action" id="btnSimpanBarang">Simpan Barang</button>
+          </form>
+        </div>
+
+        <!-- TABEL DATA BARANG -->
+        <div class="admin-card">
+          <div class="admin-card-header">
+            <h2>Daftar Barang Katalog</h2>
+            <div class="admin-toolbar">
+              <select id="filterStatusAdmin" class="admin-select-sm">
+                <option value="semua">Semua Status</option>
+                <option value="hilang">Hilang</option>
+                <option value="ditemukan">Ditemukan</option>
+              </select>
+              <input type="text" id="searchAdmin" class="admin-search-input" placeholder="Cari kode, nama, lokasi...">
+            </div>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Nama Barang</th>
+                  <th>Status</th>
+                  <th>Lokasi</th>
+                  <th>Tanggal</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.LostFoundRole && typeof window.LostFoundRole.applyRoleNav === "function") {
+        window.LostFoundRole.applyRoleNav({ requireAdmin: true });
+      }
+
+      const STORAGE_ITEMS_KEY = "lostFoundCatalogItems";
+      const STORAGE_REPORTS_KEY = "lostFoundUserReports";
+      const STORAGE_NOTIF_KEY = "lostFoundAdminNotifs";
+      const SESSION_NOTIF_KEY = "lostFoundAdminNotifsSession";
+      const WINDOW_NAME_PREFIX = "LOST_FOUND_NOTIFS_V1::";
+
+      const defaultItems = [
+        {
+          id: 1,
+          kode: "BRG-001",
+          nama: "Alat Gambar",
+          title: "Alat Gambar",
+          kategori: "alat-tulis",
+          category: "alat-tulis",
+          status: "hilang",
+          lokasi: "Ruang Kelas XI TKJ 2",
+          location: "Ruang Kelas XI TKJ 2",
+          tanggal: "18 Nov 2026",
+          date: "18 Nov 2026",
+          deskripsi: "Satu set penggaris dan map gambar biru."
+        },
+        {
+          id: 2,
+          kode: "BRG-002",
+          nama: "Gunting",
+          title: "Gunting",
+          kategori: "alat-tulis",
+          category: "alat-tulis",
+          status: "ditemukan",
+          lokasi: "Kantin",
+          location: "Kantin",
+          tanggal: "17 Nov 2026",
+          date: "17 Nov 2026",
+          deskripsi: "Gunting gagang plastik hitam di meja kasir."
+        },
+        {
+          id: 3,
+          kode: "BRG-003",
+          nama: "Tas Hitam",
+          title: "Tas Hitam",
+          kategori: "tas",
+          category: "tas",
+          status: "hilang",
+          lokasi: "Ruang Kelas XI TKJ 2",
+          location: "Ruang Kelas XI TKJ 2",
+          tanggal: "18 Nov 2026",
+          date: "18 Nov 2026",
+          deskripsi: "Tas ransel hitam dengan resleting depan terbuka."
+        },
+        {
+          id: 4,
+          kode: "BRG-004",
+          nama: "Tas Pink",
+          title: "Tas Pink",
+          kategori: "tas",
+          category: "tas",
+          status: "ditemukan",
+          lokasi: "Kantin",
+          location: "Kantin",
+          tanggal: "17 Nov 2026",
+          date: "17 Nov 2026",
+          deskripsi: "Tas selempang warna pink diletakkan di kursi pojok."
+        },
+        {
+          id: 5,
+          kode: "BRG-005",
+          nama: "Botol Minum",
+          title: "Botol Minum",
+          kategori: "botol",
+          category: "botol",
+          status: "ditemukan",
+          lokasi: "Ruang Kelas XI TKJ 2",
+          location: "Ruang Kelas XI TKJ 2",
+          tanggal: "18 Nov 2026",
+          date: "18 Nov 2026",
+          deskripsi: "Botol minum plastik ukuran 600 ml."
+        },
+        {
+          id: 6,
+          kode: "BRG-006",
+          nama: "Tumbler",
+          title: "Tumbler",
+          kategori: "botol",
+          category: "botol",
+          status: "hilang",
+          lokasi: "Kantin",
+          location: "Kantin",
+          tanggal: "17 Nov 2026",
+          date: "17 Nov 2026",
+          deskripsi: "Tumbler stainless abu-abu dengan tutup ulir."
+        },
+        {
+          id: 7,
+          kode: "BRG-007",
+          nama: "Airpods",
+          title: "Airpods",
+          kategori: "lainnya",
+          category: "lainnya",
+          status: "ditemukan",
+          lokasi: "Ruang TU",
+          location: "Ruang TU",
+          tanggal: "19 Nov 2026",
+          date: "19 Nov 2026",
+          deskripsi: "Earphone nirkabel warna putih dengan case pengisi daya."
+        },
+        {
+          id: 8,
+          kode: "BRG-008",
+          nama: "Jaket Hoodie",
+          title: "Jaket Hoodie",
+          kategori: "lainnya",
+          category: "lainnya",
+          status: "ditemukan",
+          lokasi: "Lapangan Sekolah",
+          location: "Lapangan Sekolah",
+          tanggal: "19 Nov 2026",
+          date: "19 Nov 2026",
+          deskripsi: "Jaket hoodie polos tertinggal di bangku dekat lapangan."
+        }
+      ];
+
+      function tampilkanToastNotif(judul, pesan) {
+        const container = document.getElementById("adminToastContainer");
+        if (!container) return;
+
+        const toast = document.createElement("div");
+        toast.className = "admin-toast";
+        toast.innerHTML = `
+          <i class="fa-solid fa-circle-check admin-toast-icon" aria-hidden="true"></i>
+          <div class="admin-toast-body">
+            <div class="admin-toast-title">${judul}</div>
+            <div class="admin-toast-desc">${pesan}</div>
+            <a href="Notifbar.html" class="admin-toast-link">Lihat di Notifikasi &rarr;</a>
+          </div>
+          <button type="button" class="admin-toast-close" aria-label="Tutup">&times;</button>
+        `;
+
+        toast.querySelector(".admin-toast-close").addEventListener("click", () => {
+          toast.remove();
+        });
+
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          if (toast.parentNode) toast.remove();
+        }, 4500);
+      }
+
+      function simpanNotifikasiBarangBaru(item) {
+        const nama = item.nama || item.title || "Barang";
+        const kode = item.kode || `BRG-${String(item.id || "0").padStart(3, "0")}`;
+        const lokasi = item.lokasi || item.location || "-";
+
+        const notifBaru = {
+          id: "notif-baru-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          kind: "new-item",
+          itemId: item.id,
+          type: "success",
+          title: "Barang baru ditambahkan",
+          message: `Barang "${nama}" (${kode}) ditambahkan di ${lokasi}.`,
+          snapshot: {
+            id: item.id,
+            kode: kode,
+            nama: nama,
+            title: nama,
+            kategori: item.kategori || item.category || "lainnya",
+            category: item.kategori || item.category || "lainnya",
+            status: item.status || "ditemukan",
+            lokasi: lokasi,
+            location: lokasi,
+            tanggal: item.tanggal || item.date || "-",
+            date: item.tanggal || item.date || "-",
+            deskripsi: item.deskripsi || item.description || ""
+          }
+        };
+
+        let list = [];
+        if (window.LostFoundNotifStore && typeof window.LostFoundNotifStore.getAll === "function") {
+          const fromStore = window.LostFoundNotifStore.getAll();
+          if (Array.isArray(fromStore)) list = fromStore.slice();
+        }
+
+        if (list.length === 0) {
+          try {
+            const raw = localStorage.getItem(STORAGE_NOTIF_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (Array.isArray(parsed)) list = parsed;
+            }
+          } catch (e) {}
+        }
+
+        list.unshift(notifBaru);
+
+        const teks = JSON.stringify(list);
+        try { localStorage.setItem(STORAGE_NOTIF_KEY, teks); } catch (e) {}
+        try { sessionStorage.setItem(SESSION_NOTIF_KEY, teks); } catch (e) {}
+        try { window.name = WINDOW_NAME_PREFIX + teks; } catch (e) {}
+
+        if (window.LostFoundNotifStore && typeof window.LostFoundNotifStore.saveAll === "function") {
+          window.LostFoundNotifStore.saveAll(list);
+        }
+
+        tampilkanToastNotif("Barang baru ditambahkan", `${nama} (${kode}) telah masuk ke Notifikasi.`);
+      }
+
+      function loadItems() {
+        try {
+          const raw = localStorage.getItem(STORAGE_ITEMS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) {}
+        localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(defaultItems));
+        return defaultItems.slice();
+      }
+
+      function saveItems(list) {
+        try {
+          localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function loadReportsCount() {
+        try {
+          const raw = localStorage.getItem(STORAGE_REPORTS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed.length;
+          }
+        } catch (e) {}
+        return 0;
+      }
+
+      let items = loadItems();
+
+      const statTotal = document.getElementById("statTotal");
+      const statHilang = document.getElementById("statHilang");
+      const statDitemukan = document.getElementById("statDitemukan");
+      const statLaporan = document.getElementById("statLaporan");
+
+      const form = document.getElementById("adminItemForm");
+      const formTitle = document.getElementById("formTitle");
+      const editItemId = document.getElementById("editItemId");
+      const btnBatalEdit = document.getElementById("btnBatalEdit");
+      const btnSimpanBarang = document.getElementById("btnSimpanBarang");
+
+      const itemKode = document.getElementById("itemKode");
+      const itemNama = document.getElementById("itemNama");
+      const itemKategori = document.getElementById("itemKategori");
+      const itemStatus = document.getElementById("itemStatus");
+      const itemLokasi = document.getElementById("itemLokasi");
+      const itemTanggal = document.getElementById("itemTanggal");
+      const itemDeskripsi = document.getElementById("itemDeskripsi");
+
+      const filterStatusAdmin = document.getElementById("filterStatusAdmin");
+      const searchAdmin = document.getElementById("searchAdmin");
+      const adminTableBody = document.getElementById("adminTableBody");
+      const btnResetCatalog = document.getElementById("btnResetCatalog");
+
+      function renderStats() {
+        statTotal.textContent = items.length;
+        statHilang.textContent = items.filter((i) => i.status === "hilang").length;
+        statDitemukan.textContent = items.filter((i) => i.status === "ditemukan").length;
+        statLaporan.textContent = loadReportsCount();
+      }
+
+      function renderTable() {
+        const statusFilter = filterStatusAdmin ? filterStatusAdmin.value : "semua";
+        const query = searchAdmin ? searchAdmin.value.trim().toLowerCase() : "";
+
+        const filtered = items.filter((item) => {
+          const nama = String(item.nama || item.title || "").toLowerCase();
+          const kode = String(item.kode || "").toLowerCase();
+          const lokasi = String(item.lokasi || item.location || "").toLowerCase();
+          const cocokStatus = statusFilter === "semua" || item.status === statusFilter;
+          const cocokCari =
+            !query || nama.includes(query) || kode.includes(query) || lokasi.includes(query);
+          return cocokStatus && cocokCari;
+        });
+
+        if (filtered.length === 0) {
+          adminTableBody.innerHTML = `
+            <tr>
+              <td colspan="6" class="admin-empty">Tidak ada data barang yang sesuai.</td>
+            </tr>
+          `;
+          return;
+        }
+
+        adminTableBody.innerHTML = filtered
+          .map((item) => {
+            const nama = item.nama || item.title || "Barang";
+            const lokasi = item.lokasi || item.location || "-";
+            const tanggal = item.tanggal || item.date || "-";
+            const statusLabel = item.status === "hilang" ? "Hilang" : "Ditemukan";
+            const statusClass = item.status === "hilang" ? "badge-hilang" : "badge-ditemukan";
+
+            return `
+              <tr data-id="${item.id}">
+                <td><strong>${item.kode || "-"}</strong></td>
+                <td>${nama}</td>
+                <td><span class="status-badge ${statusClass}">${statusLabel}</span></td>
+                <td>${lokasi}</td>
+                <td>${tanggal}</td>
+                <td class="admin-actions-cell">
+                  <button type="button" class="admin-btn-sm admin-btn-edit" data-action="edit" data-id="${item.id}">Edit</button>
+                  <button type="button" class="admin-btn-sm admin-btn-delete" data-action="delete" data-id="${item.id}">Hapus</button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      function resetForm() {
+        form.reset();
+        editItemId.value = "";
+        formTitle.textContent = "Tambah Barang Baru";
+        btnSimpanBarang.textContent = "Simpan Barang";
+        btnBatalEdit.style.display = "none";
+      }
+
+      function refreshAll() {
+        saveItems(items);
+        renderStats();
+        renderTable();
+      }
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const kode = itemKode.value.trim();
+        const nama = itemNama.value.trim();
+        const kategori = itemKategori.value;
+        const status = itemStatus.value;
+        const lokasi = itemLokasi.value.trim();
+        const tanggal = itemTanggal.value.trim();
+        const deskripsi = itemDeskripsi.value.trim();
+
+        if (!kode || !nama || !lokasi || !tanggal) {
+          alert("Lengkapi kode, nama, lokasi, dan tanggal barang.");
+          return;
+        }
+
+        if (editItemId.value) {
+          const targetId = editItemId.value;
+          items = items.map((item) =>
+            String(item.id) === String(targetId)
+              ? {
+                  ...item,
+                  kode,
+                  nama,
+                  title: nama,
+                  kategori,
+                  category: kategori,
+                  status,
+                  lokasi,
+                  location: lokasi,
+                  tanggal,
+                  date: tanggal,
+                  deskripsi
+                }
+              : item
+          );
+          resetForm();
+          refreshAll();
+          alert("Data barang berhasil diperbarui.");
+        } else {
+          const newItem = {
+            id: Date.now(),
+            kode,
+            nama,
+            title: nama,
+            kategori,
+            category: kategori,
+            status,
+            lokasi,
+            location: lokasi,
+            tanggal,
+            date: tanggal,
+            deskripsi
+          };
+
+          items.unshift(newItem);
+          simpanNotifikasiBarangBaru(newItem);
+          resetForm();
+          refreshAll();
+        }
+      });
+
+      btnBatalEdit.addEventListener("click", resetForm);
+
+      adminTableBody.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        const target = items.find((i) => String(i.id) === String(id));
+        if (!target) return;
+
+        if (action === "edit") {
+          editItemId.value = target.id;
+          itemKode.value = target.kode || "";
+          itemNama.value = target.nama || target.title || "";
+          itemKategori.value = target.kategori || target.category || "lainnya";
+          itemStatus.value = target.status || "ditemukan";
+          itemLokasi.value = target.lokasi || target.location || "";
+          itemTanggal.value = target.tanggal || target.date || "";
+          itemDeskripsi.value = target.deskripsi || "";
+
+          formTitle.textContent = "Edit Barang";
+          btnSimpanBarang.textContent = "Update Barang";
+          btnBatalEdit.style.display = "inline-block";
+          form.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (action === "delete") {
+          if (confirm(`Hapus barang "${target.nama || target.title}" dari katalog?`)) {
+            items = items.filter((i) => String(i.id) !== String(id));
+            if (String(editItemId.value) === String(id)) {
+              resetForm();
+            }
+            refreshAll();
+          }
+        }
+      });
+
+      filterStatusAdmin.addEventListener("change", renderTable);
+      searchAdmin.addEventListener("input", renderTable);
+
+      btnResetCatalog.addEventListener("click", () => {
+        if (confirm("Kembalikan daftar barang ke data awal?")) {
+          items = defaultItems.slice();
+          resetForm();
+          refreshAll();
+        }
+      });
+
+      refreshAll();
+    });
+  </script>
+
+</body>
+</html>

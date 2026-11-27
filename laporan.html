@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan & Verifikasi - Lost and Found</title>
+  <link rel="stylesheet" href="daftar-barang.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="role-nav.js"></script>
+  <script src="storage-notif.js"></script>
+  <style>
+    .laporan-input-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+      margin-bottom: 12px;
+    }
+
+    .laporan-input-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .laporan-input-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .laporan-input-field select,
+    .laporan-input-field input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 7px;
+      font-size: 12px;
+      color: #1f2937;
+      background-color: #ffffff;
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 640px) {
+      .laporan-input-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-container">
+    <!-- SIDEBAR NAVIGASI -->
+    <aside class="sidebar">
+      <nav class="nav-menu">
+        <a href="beranda.html" class="nav-item" id="navBeranda" data-page="beranda.html"><span>Beranda</span></a>
+        <a href="daftar-barang.html" class="nav-item" id="navDaftarBarang" data-page="daftar-barang.html"><span>Daftar barang</span></a>
+        <a href="Notifbar.html" class="nav-item" id="navNotif" data-page="Notifbar.html"><span>Notifikasi</span></a>
+        <a href="profile.html" class="nav-item" id="navProfile" data-page="profile.html"><span>Profile</span></a>
+        <a href="admin.html" class="nav-item" id="navAdmin" data-page="admin.html"><span>Panel Admin</span></a>
+        <a href="laporan.html" class="nav-item active" id="navLaporan" data-page="laporan.html"><span>Laporan</span></a>
+      </nav>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-content">
+      <header class="page-header">
+        <div>
+          <h1>Kelola & Proses Laporan</h1>
+          <p>Atur tahapan proses, status pemeriksaan, dan hasil verifikasi laporan pengguna</p>
+        </div>
+        <div class="admin-header-actions">
+          <button type="button" class="btn-secondary-action" id="btnSinkronLaporan">Sinkronkan</button>
+          <a href="Notifbar.html" class="btn-primary-action admin-link-btn">Buka Notifikasi</a>
+        </div>
+      </header>
+
+      <!-- STATISTIK LAPORAN -->
+      <section class="admin-stats-grid">
+        <div class="admin-stat-card">
+          <span>Menunggu / Diproses</span>
+          <strong id="statDiproses">0</strong>
+        </div>
+        <div class="admin-stat-card">
+          <span>Status Pemeriksaan</span>
+          <strong id="statPemeriksaan">0</strong>
+        </div>
+        <div class="admin-stat-card">
+          <span>Verifikasi Berhasil</span>
+          <strong id="statBerhasil">0</strong>
+        </div>
+        <div class="admin-stat-card">
+          <span>Verifikasi Gagal</span>
+          <strong id="statGagal">0</strong>
+        </div>
+      </section>
+
+      <!-- DAFTAR & FORM INPUT STATUS ADMIN -->
+      <section class="admin-card">
+        <div class="admin-card-header">
+          <div class="laporan-filter-tabs" id="laporanFilterTabs">
+            <button type="button" class="laporan-tab-btn active" data-filter="semua">Semua</button>
+            <button type="button" class="laporan-tab-btn" data-filter="diproses">Diproses</button>
+            <button type="button" class="laporan-tab-btn" data-filter="pemeriksaan">Status Pemeriksaan</button>
+            <button type="button" class="laporan-tab-btn" data-filter="diverifikasi">Berhasil</button>
+            <button type="button" class="laporan-tab-btn" data-filter="ditolak">Gagal</button>
+          </div>
+          <input type="text" id="laporanSearch" class="admin-search-input" placeholder="Cari barang, pelapor, kode...">
+        </div>
+
+        <div class="laporan-list" id="laporanList"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.LostFoundRole && typeof window.LostFoundRole.applyRoleNav === "function") {
+        window.LostFoundRole.applyRoleNav({ requireAdmin: true });
+      }
+
+      const STORAGE_ITEMS_KEY = "lostFoundCatalogItems";
+      const STORAGE_REPORTS_KEY = "lostFoundUserReports";
+      const STORAGE_NOTIF_KEY = "lostFoundAdminNotifs";
+      const SESSION_NOTIF_KEY = "lostFoundAdminNotifsSession";
+      const WINDOW_NAME_PREFIX = "LOST_FOUND_NOTIFS_V1::";
+
+      const defaultReports = [
+        {
+          id: "lap-1",
+          itemId: 5,
+          kodeBarang: "BRG-005",
+          namaBarang: "Botol Minum",
+          lokasi: "Ruang Kelas XI TKJ 2",
+          tanggal: "18 Nov 2026",
+          pelapor: "Rizky Pratama",
+          kontak: "XI TKJ 2",
+          catatan: "Botol plastik 600 ml dengan stiker kecil di tutup.",
+          statusProses: "baru",
+          catatanPetugas: ""
+        },
+        {
+          id: "lap-2",
+          itemId: 3,
+          kodeBarang: "BRG-003",
+          namaBarang: "Tas Hitam",
+          lokasi: "Ruang Kelas XI TKJ 1",
+          tanggal: "18 Nov 2026",
+          pelapor: "Nadia Putri",
+          kontak: "X RPL 1",
+          catatan: "Tas ransel hitam tertinggal setelah jam pelajaran.",
+          statusProses: "ditolak",
+          catatanPetugas: "Informasi kepemilikan yang diberikan belum sesuai dengan hasil pemeriksaan"
+        },
+        {
+          id: "lap-3",
+          itemId: 7,
+          kodeBarang: "GRF-501",
+          namaBarang: "Airpods",
+          lokasi: "Perpustakaan",
+          tanggal: "19 Nov 2026",
+          pelapor: "Dimas Saputra",
+          kontak: "XII TKJ 1",
+          catatan: "Case putih dengan goresan tipis di bagian engsel.",
+          statusProses: "diverifikasi",
+          catatanPetugas: "Silahkan Datang ke Tata Usaha (TU) sekolah untuk mengambil barang. Tunjukkan Informasi Ini kepada petugas."
+        }
+      ];
+
+      function ekstrakLaporanDariKatalog() {
+        const hasil = [];
+        try {
+          const raw = localStorage.getItem(STORAGE_ITEMS_KEY);
+          if (!raw) return hasil;
+          const items = JSON.parse(raw);
+          if (!Array.isArray(items)) return hasil;
+
+          items.forEach((item) => {
+            const desc = String(item.deskripsi || item.description || "");
+            const regex = /\[Laporan oleh ([^:\]]+):\s*([^\]]+)\]/g;
+            let match;
+            let idx = 0;
+            while ((match = regex.exec(desc)) !== null) {
+              idx += 1;
+              const pelaporNama = match[1].trim();
+              const catatanIsi = match[2].trim();
+              hasil.push({
+                id: `catalog-lap-${item.id}-${idx}-${encodeURIComponent(pelaporNama)}`,
+                itemId: item.id,
+                kodeBarang: item.kode || `BRG-${String(item.id || 0).padStart(3, "0")}`,
+                namaBarang: item.nama || item.title || "Barang",
+                lokasi: item.lokasi || item.location || "-",
+                tanggal: item.tanggal || item.date || "-",
+                pelapor: pelaporNama,
+                kontak: "Form Laporan",
+                catatan: catatanIsi,
+                statusProses: "baru",
+                catatanPetugas: ""
+              });
+            }
+          });
+        } catch (e) {}
+        return hasil;
+      }
+
+      function muatLaporan() {
+        let tersimpan = [];
+        try {
+          const raw = localStorage.getItem(STORAGE_REPORTS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) tersimpan = parsed;
+          }
+        } catch (e) {}
+
+        if (tersimpan.length === 0) {
+          tersimpan = defaultReports.slice();
+        }
+
+        const dariKatalog = ekstrakLaporanDariKatalog();
+        const map = new Map();
+        tersimpan.forEach((lap) => map.set(String(lap.id), lap));
+        dariKatalog.forEach((lap) => {
+          if (!map.has(String(lap.id))) map.set(String(lap.id), lap);
+        });
+
+        const list = Array.from(map.values());
+        simpanLaporan(list);
+        return list;
+      }
+
+      function simpanLaporan(list) {
+        try {
+          localStorage.setItem(STORAGE_REPORTS_KEY, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function getNotifs() {
+        if (window.LostFoundNotifStore && typeof window.LostFoundNotifStore.getAll === "function") {
+          const d = window.LostFoundNotifStore.getAll();
+          if (Array.isArray(d)) return d.slice();
+        }
+        try {
+          const raw = localStorage.getItem(STORAGE_NOTIF_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function saveNotifs(list) {
+        const teks = JSON.stringify(list);
+        try { localStorage.setItem(STORAGE_NOTIF_KEY, teks); } catch (e) {}
+        try { sessionStorage.setItem(SESSION_NOTIF_KEY, teks); } catch (e) {}
+        try { window.name = WINDOW_NAME_PREFIX + teks; } catch (e) {}
+        if (window.LostFoundNotifStore && typeof window.LostFoundNotifStore.saveAll === "function") {
+          window.LostFoundNotifStore.saveAll(list);
+        }
+      }
+
+      function normalStatus(s) {
+        const val = String(s || "baru").toLowerCase();
+        if (val === "diverifikasi" || val === "berhasil") return "diverifikasi";
+        if (val === "ditolak" || val === "gagal") return "ditolak";
+        if (val === "pemeriksaan" || val === "status_pemeriksaan") return "pemeriksaan";
+        if (val === "diproses" || val === "proses") return "diproses";
+        return "baru";
+      }
+
+      function sinkronKeNotifikasi(lap) {
+        const status = normalStatus(lap.statusProses);
+        const isBerhasil = status === "diverifikasi";
+        const isGagal = status === "ditolak";
+        const isPemeriksaan = status === "pemeriksaan";
+        const isDiproses = status === "diproses";
+
+        let judulNotif = "Laporan Barang Masuk";
+        let pesanNotif = `Laporan untuk ${lap.namaBarang} oleh ${lap.pelapor} telah dibuat.`;
+        let tipeNotif = "processing";
+
+        if (isDiproses) {
+          judulNotif = "Laporan Sedang Diproses";
+          pesanNotif =
+            lap.catatanPetugas ||
+            `Laporan ${lap.namaBarang} diterima admin dan sedang dalam tahap pemeriksaan.`;
+          tipeNotif = "processing";
+        } else if (isPemeriksaan) {
+          judulNotif = "Status Pemeriksaan";
+          pesanNotif =
+            lap.catatanPetugas ||
+            `Pemeriksaan ${lap.namaBarang} selesai dan hasil verifikasi sedang diproses.`;
+          tipeNotif = "processing";
+        } else if (isBerhasil) {
+          judulNotif = "Verifikasi Berhasil";
+          pesanNotif =
+            lap.catatanPetugas ||
+            `Kepemilikan ${lap.namaBarang} atas nama ${lap.pelapor} telah terverifikasi. Silakan datang ke TU.`;
+          tipeNotif = "success";
+        } else if (isGagal) {
+          judulNotif = "Verifikasi Tidak Berhasil";
+          pesanNotif =
+            lap.catatanPetugas ||
+            `Maaf, verifikasi ${lap.namaBarang} atas nama ${lap.pelapor} tidak berhasil.`;
+          tipeNotif = "failed";
+        }
+
+        const notifs = getNotifs();
+        const existingIndex = notifs.findIndex(
+          (n) =>
+            (lap.id && String(n.reportId) === String(lap.id)) ||
+            (lap.itemId != null && String(n.itemId) === String(lap.itemId) && (n.kind === "report" || Boolean(n.reportId)))
+        );
+
+        const payloadNotif = {
+          id: existingIndex >= 0 ? notifs[existingIndex].id : "notif-lap-" + Date.now(),
+          kind: "report",
+          reportId: lap.id,
+          itemId: lap.itemId,
+          statusProses: status,
+          catatanPetugas: lap.catatanPetugas || "",
+          type: tipeNotif,
+          title: judulNotif,
+          message: pesanNotif,
+          snapshot: {
+            id: lap.itemId,
+            kode: lap.kodeBarang,
+            nama: lap.namaBarang,
+            title: lap.namaBarang,
+            lokasi: lap.lokasi,
+            location: lap.lokasi,
+            tanggal: lap.tanggal,
+            date: lap.tanggal,
+            status: isBerhasil ? "ditemukan" : "hilang",
+            deskripsi: lap.catatan || pesanNotif
+          }
+        };
+
+        if (existingIndex >= 0) {
+          notifs[existingIndex] = { ...notifs[existingIndex], ...payloadNotif };
+        } else {
+          notifs.unshift(payloadNotif);
+        }
+
+        saveNotifs(notifs);
+      }
+
+      let laporanList = muatLaporan();
+      let filterAktif = "semua";
+
+      const statDiproses = document.getElementById("statDiproses");
+      const statPemeriksaan = document.getElementById("statPemeriksaan");
+      const statBerhasil = document.getElementById("statBerhasil");
+      const statGagal = document.getElementById("statGagal");
+      const laporanListEl = document.getElementById("laporanList");
+      const laporanSearch = document.getElementById("laporanSearch");
+      const filterTabs = document.querySelectorAll("#laporanFilterTabs .laporan-tab-btn");
+      const btnSinkron = document.getElementById("btnSinkronLaporan");
+
+      function renderStatistik() {
+        statDiproses.textContent = laporanList.filter((l) => {
+          const st = normalStatus(l.statusProses);
+          return st === "baru" || st === "diproses";
+        }).length;
+        statPemeriksaan.textContent = laporanList.filter((l) => normalStatus(l.statusProses) === "pemeriksaan").length;
+        statBerhasil.textContent = laporanList.filter((l) => normalStatus(l.statusProses) === "diverifikasi").length;
+        statGagal.textContent = laporanList.filter((l) => normalStatus(l.statusProses) === "ditolak").length;
+      }
+
+      function labelStatus(s) {
+        const st = normalStatus(s);
+        if (st === "pemeriksaan") return "Status Pemeriksaan";
+        if (st === "diverifikasi") return "Verifikasi Berhasil";
+        if (st === "ditolak") return "Verifikasi Gagal";
+        if (st === "diproses") return "Sedang Diproses";
+        return "Belum Diproses";
+      }
+
+      function renderLaporan() {
+        const q = laporanSearch ? laporanSearch.value.trim().toLowerCase() : "";
+        const filtered = laporanList.filter((lap) => {
+          const st = normalStatus(lap.statusProses);
+          const cocokFilter = filterAktif === "semua" || st === filterAktif;
+          const cocokCari =
+            !q ||
+            String(lap.namaBarang || "").toLowerCase().includes(q) ||
+            String(lap.pelapor || "").toLowerCase().includes(q) ||
+            String(lap.kodeBarang || "").toLowerCase().includes(q) ||
+            String(lap.lokasi || "").toLowerCase().includes(q);
+          return cocokFilter && cocokCari;
+        });
+
+        if (filtered.length === 0) {
+          laporanListEl.innerHTML = `<div class="admin-empty">Tidak ada data laporan.</div>`;
+          return;
+        }
+
+        laporanListEl.innerHTML = filtered
+          .map((lap) => {
+            const st = normalStatus(lap.statusProses);
+            return `
+              <article class="laporan-item-card" data-id="${lap.id}">
+                <div class="laporan-item-top">
+                  <div>
+                    <span class="laporan-kode">${lap.kodeBarang || "-"}</span>
+                    <h3>${lap.namaBarang || "Barang"}</h3>
+                    <p class="laporan-meta">Pelapor: <strong>${lap.pelapor || "-"}</strong> &bull; Lokasi: ${lap.lokasi || "-"} &bull; ${lap.tanggal || "-"}</p>
+                  </div>
+                  <span class="laporan-status-badge">${labelStatus(st)}</span>
+                </div>
+
+                <p class="laporan-catatan">Catatan laporan: "${lap.catatan || "-"}"</p>
+
+                <div class="laporan-input-grid">
+                  <div class="laporan-input-field">
+                    <label>Status Proses / Pemeriksaan</label>
+                    <select class="input-status-admin" data-id="${lap.id}">
+                      <option value="baru" ${st === "baru" ? "selected" : ""}>Belum Diproses</option>
+                      <option value="diproses" ${st === "diproses" ? "selected" : ""}>Sedang Diproses</option>
+                      <option value="pemeriksaan" ${st === "pemeriksaan" ? "selected" : ""}>Status Pemeriksaan</option>
+                      <option value="diverifikasi" ${st === "diverifikasi" ? "selected" : ""}>Verifikasi Berhasil</option>
+                      <option value="ditolak" ${st === "ditolak" ? "selected" : ""}>Verifikasi Tidak Berhasil</option>
+                    </select>
+                  </div>
+
+                  <div class="laporan-input-field">
+                    <label>Keterangan / Informasi Petugas</label>
+                    <input
+                      type="text"
+                      class="input-keterangan-admin"
+                      data-id="${lap.id}"
+                      value="${String(lap.catatanPetugas || "").replace(/"/g, "&quot;")}"
+                      placeholder="Masukkan keterangan proses / pemeriksaan / hasil..."
+                    >
+                  </div>
+                </div>
+
+                <div class="laporan-item-actions">
+                  <button type="button" class="admin-btn-sm admin-btn-verify" data-aksi="simpan" data-id="${lap.id}">
+                    Simpan & Kirim ke Notifikasi
+                  </button>
+                  <button type="button" class="admin-btn-sm admin-btn-danger" data-aksi="hapus" data-id="${lap.id}">
+                    Hapus
+                  </button>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function refreshView() {
+        simpanLaporan(laporanList);
+        renderStatistik();
+        renderLaporan();
+      }
+
+      filterTabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterTabs.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          filterAktif = btn.dataset.filter;
+          renderLaporan();
+        });
+      });
+
+      laporanSearch.addEventListener("input", renderLaporan);
+
+      laporanListEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-aksi]");
+        if (!btn) return;
+
+        const id = btn.dataset.id;
+        const aksi = btn.dataset.aksi;
+        const card = btn.closest(".laporan-item-card");
+        const target = laporanList.find((l) => String(l.id) === String(id));
+        if (!target) return;
+
+        if (aksi === "simpan") {
+          const selectEl = card ? card.querySelector(".input-status-admin") : null;
+          const ketEl = card ? card.querySelector(".input-keterangan-admin") : null;
+
+          target.statusProses = selectEl ? normalStatus(selectEl.value) : "baru";
+          target.catatanPetugas = ketEl ? ketEl.value.trim() : "";
+
+          sinkronKeNotifikasi(target);
+          refreshView();
+          alert(`Status & keterangan "${target.namaBarang}" sudah dikirim ke Notifikasi.`);
+        } else if (aksi === "hapus") {
+          if (confirm(`Hapus laporan dari ${target.pelapor}?`)) {
+            laporanList = laporanList.filter((l) => String(l.id) !== String(id));
+            refreshView();
+          }
+        }
+      });
+
+      btnSinkron.addEventListener("click", () => {
+        laporanList = muatLaporan();
+        laporanList.forEach((lap) => sinkronKeNotifikasi(lap));
+        refreshView();
+        alert("Semua laporan telah disinkronkan ke Notifikasi.");
+      });
+
+      refreshView();
+    });
+  </script>
+
+</body>
+</html>

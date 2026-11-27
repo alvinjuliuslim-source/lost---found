@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile - Lost and Found</title>
+  <link rel="stylesheet" href="daftar-barang.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="role-nav.js"></script>
+  <script src="storage-notif.js"></script>
+  <style>
+    .role-badge-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .role-badge-tag.role-user {
+      background-color: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .role-badge-tag.role-admin {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+
+    .profile-logout-wrap {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-logout-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      background-color: #dc2626;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-logout-action:hover {
+      background-color: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-container">
+    <!-- SIDEBAR NAVIGASI -->
+    <aside class="sidebar">
+      <nav class="nav-menu" id="sidebarNavMenu">
+        <a href="beranda.html" class="nav-item" id="navBeranda" data-page="beranda.html"><span>Beranda</span></a>
+        <a href="daftar-barang.html" class="nav-item" id="navDaftarBarang" data-page="daftar-barang.html"><span>Daftar barang</span></a>
+        <a href="Notifbar.html" class="nav-item" id="navNotif" data-page="Notifbar.html"><span>Notifikasi</span></a>
+        <a href="profile.html" class="nav-item active" id="navProfile" data-page="profile.html"><span>Profile</span></a>
+        <a href="admin.html" class="nav-item" id="navAdmin" data-page="admin.html"><span>Panel Admin</span></a>
+        <a href="laporan.html" class="nav-item" id="navLaporan" data-page="laporan.html"><span>Proses Laporan</span></a>
+      </nav>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <main class="main-content">
+      <!-- 1. TAMPILAN UTAMA PROFILE -->
+      <section id="profilMainView">
+        <header class="subpage-header">
+          <button type="button" class="subpage-back-btn" id="backMainProfileArrow" aria-label="Kembali">
+            &larr;
+          </button>
+          <h1>Profile</h1>
+        </header>
+
+        <div class="profile-hero-center">
+          <div class="profile-avatar-circle" aria-hidden="true">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          <h2 class="profile-guest-name" id="profileDisplayName">Guest</h2>
+          <p class="profile-guest-role" id="profileDisplayRole">Pengunjung</p>
+          <span class="role-badge-tag role-user" id="profileRoleBadge">
+            <i class="fa-solid fa-user" id="profileRoleIcon"></i>
+            <span id="profileRoleBadgeText">Mode User</span>
+          </span>
+        </div>
+
+        <div class="profile-menu-sections">
+          <h3 class="profile-group-heading">Akun</h3>
+          <div class="profile-menu-list">
+            <button type="button" class="profile-menu-card" data-open-sub="akunView">
+              <span class="profile-card-icon" aria-hidden="true">
+                <i class="fa-regular fa-user"></i>
+              </span>
+              <span class="profile-card-text">
+                <strong class="profile-card-title">Informasi Akun</strong>
+                <small class="profile-card-desc">Lihat Informasi Akun Lost and Found</small>
+              </span>
+              <span class="profile-card-arrow" aria-hidden="true">&rsaquo;</span>
+            </button>
+          </div>
+
+          <h3 class="profile-group-heading">Lainnya</h3>
+          <div class="profile-menu-list">
+            <a href="beranda.html?view=panduan&from=profile" class="profile-menu-card profile-menu-link">
+              <span class="profile-card-icon" aria-hidden="true">
+                <i class="fa-solid fa-book-open"></i>
+              </span>
+              <span class="profile-card-text">
+                <strong class="profile-card-title">Panduan Penggunaan</strong>
+                <small class="profile-card-desc">Cara Menggunakan Lost and found</small>
+              </span>
+              <span class="profile-card-arrow" aria-hidden="true">&rsaquo;</span>
+            </a>
+
+            <button type="button" class="profile-menu-card" data-open-sub="tentangView">
+              <span class="profile-card-icon" aria-hidden="true">
+                <i class="fa-solid fa-circle-exclamation"></i>
+              </span>
+              <span class="profile-card-text">
+                <strong class="profile-card-title">Tentang Lost And Found</strong>
+                <small class="profile-card-desc">Informasi aplikasi</small>
+              </span>
+              <span class="profile-card-arrow" aria-hidden="true">&rsaquo;</span>
+            </button>
+
+            <button type="button" class="profile-menu-card" data-open-sub="bantuanView">
+              <span class="profile-card-icon" aria-hidden="true">
+                <i class="fa-solid fa-circle-question"></i>
+              </span>
+              <span class="profile-card-text">
+                <strong class="profile-card-title">Bantuan</strong>
+                <small class="profile-card-desc">Panduan dan bantuan pengguna</small>
+              </span>
+              <span class="profile-card-arrow" aria-hidden="true">&rsaquo;</span>
+            </button>
+
+            <button type="button" class="profile-menu-card" data-open-sub="privasiView">
+              <span class="profile-card-icon" aria-hidden="true">
+                <i class="fa-solid fa-shield-halved"></i>
+              </span>
+              <span class="profile-card-text">
+                <strong class="profile-card-title">Kebijakan Privasi</strong>
+                <small class="profile-card-desc">Informasi privasi pengguna</small>
+              </span>
+              <span class="profile-card-arrow" aria-hidden="true">&rsaquo;</span>
+            </button>
+          </div>
+
+          <div class="profile-footer-action">
+            <a href="login.html" id="btnLogoutProfile" class="profile-exit-btn">&larr; Keluar</a>
+            <button type="button" id="btnLogOutPrimary" class="btn-logout-action">
+              <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+              <span>Log Out</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SUB-HALAMAN INFORMASI AKUN -->
+      <section id="akunView" class="profile-subview" style="display: none;">
+        <header class="subpage-header">
+          <button type="button" class="subpage-back-btn" data-back-profile aria-label="Kembali">
+            &larr;
+          </button>
+          <h1>Informasi Akun</h1>
+        </header>
+
+        <div class="profile-hero-center">
+          <div class="profile-avatar-circle" aria-hidden="true">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          <h2 class="profile-guest-name" id="akunDetailName">Guest</h2>
+          <p class="profile-guest-role" id="akunDetailRole">Pengunjung</p>
+        </div>
+
+        <div class="akun-detail-card">
+          <h3 class="akun-detail-heading">Detail Akun</h3>
+
+          <div class="akun-detail-item">
+            <span class="akun-detail-label">Nama Pengguna</span>
+            <strong class="akun-detail-value" id="akunFieldNama">Guest</strong>
+          </div>
+
+          <div class="akun-detail-item">
+            <span class="akun-detail-label">NIS</span>
+            <strong class="akun-detail-value" id="akunFieldNis">-</strong>
+          </div>
+
+          <div class="akun-detail-item">
+            <span class="akun-detail-label">Role</span>
+            <strong class="akun-detail-value" id="akunFieldRole">User</strong>
+          </div>
+
+          <div class="akun-detail-item">
+            <span class="akun-detail-label">Status Akun</span>
+            <span class="akun-status-pill">Aktif</span>
+          </div>
+
+          <div class="profile-logout-wrap">
+            <button type="button" id="btnLogOutAkunView" class="btn-logout-action">
+              <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+              <span>Log Out Akun</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. SUB-HALAMAN BANTUAN -->
+      <section id="bantuanView" class="profile-subview" style="display: none;">
+        <header class="subpage-header">
+          <button type="button" class="subpage-back-btn" data-back-profile aria-label="Kembali">
+            &larr;
+          </button>
+          <h1>Bantuan</h1>
+        </header>
+
+        <h2 class="bantuan-heading">Ada yang bisa kami Bantu?</h2>
+
+        <div class="bantuan-search-box">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <input type="text" id="bantuanSearchInput" placeholder="Search">
+        </div>
+
+        <h3 class="bantuan-subheading">Pertanyaan Umum</h3>
+
+        <div class="bantuan-faq-list" id="bantuanFaqList">
+          <article class="bantuan-faq-card">
+            <h4>Bagaimana cara mencari barang?</h4>
+            <p>Buka Daftar Barang, lalu gunakan kolom pencarian atau filter.</p>
+          </article>
+
+          <article class="bantuan-faq-card">
+            <h4>Bagaimana Cara melihat Informasi barang?</h4>
+            <p>Tekan salah satu barang pada daftar Barang untuk melihat detailnya</p>
+          </article>
+
+          <article class="bantuan-faq-card">
+            <h4>Bagaimana jika barang tersebut milik saya?</h4>
+            <p>tekan tombol iya pada halaman informasi barang. selanjutnya petugas akan memverifikasi kepemilikan</p>
+          </article>
+
+          <article class="bantuan-faq-card">
+            <h4>Bagaimana cara mengetahui hasil verifikasi?</h4>
+            <p>Buka Daftar Barang, lalu gunakan kolom pencarian atau filter.</p>
+          </article>
+
+          <article class="bantuan-faq-card">
+            <h4>Apa yang harus dilakukan jika verifikasi tidak sesuai?</h4>
+            <p>kamu bisa kembali ke daftar barang dan mencari barang lainnya</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. SUB-HALAMAN KEBIJAKAN PRIVASI -->
+      <section id="privasiView" class="profile-subview" style="display: none;">
+        <header class="subpage-header">
+          <button type="button" class="subpage-back-btn" data-back-profile aria-label="Kembali">
+            &larr;
+          </button>
+          <h1>Kebijakan Privasi</h1>
+        </header>
+
+        <div class="info-center-badge">
+          <div class="privasi-shield-icon" aria-hidden="true">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span class="privasi-shield-check"><i class="fa-solid fa-check"></i></span>
+          </div>
+          <p class="info-center-title">Privasi Pengguna</p>
+        </div>
+
+        <div class="info-cards-stack">
+          <article class="info-surface-card">
+            <h4>1. Informasi Pengguna</h4>
+            <p>Lost and Found mrnjaga informasi pengguna yang digunakan saat mengakses aplikasi</p>
+          </article>
+
+          <article class="info-surface-card">
+            <h4>2. Penggunaan Data</h4>
+            <p>Informasi digunakan untuk mendukung pencarian barang dan proses verifikasi kepemilikan</p>
+          </article>
+
+          <article class="info-surface-card">
+            <h4>3. Keamanan Data</h4>
+            <p>Data pengguna dan laporan barang dijaga agar tidak disalahgunakan oleh pihak yang tidak berwenang</p>
+          </article>
+
+          <article class="info-surface-card">
+            <h4>4. Informasi Barang</h4>
+            <p>Informasi barang ditampilkan untuk membantu proses pencarian. data pribadi pelapor tidak di tampilkan kepada Guest</p>
+          </article>
+
+          <article class="info-surface-card">
+            <h4>5. Hak Pengguna</h4>
+            <p>Pengguna dapat Menghubungi petugas Sekolah jika memiliki pertanyaan mengenai informasi atau data pribadinya.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5. SUB-HALAMAN TENTANG LOST AND FOUND -->
+      <section id="tentangView" class="profile-subview" style="display: none;">
+        <header class="subpage-header">
+          <button type="button" class="subpage-back-btn" data-back-profile aria-label="Kembali">
+            &larr;
+          </button>
+          <h1>Tentang Lost And found</h1>
+        </header>
+
+        <div class="info-center-badge">
+          <div class="tentang-logo-box" aria-hidden="true">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </div>
+          <p class="info-center-title">Lost And Found</p>
+        </div>
+
+        <div class="info-cards-stack">
+          <article class="info-surface-card">
+            <h4>Apa itu Lost And Found?</h4>
+            <p>Lost And Found merupakan aplikasi berbasis digital yang membantu siswa mencari informasi barang hilang dan ditemukan di lingkungan sekolah</p>
+          </article>
+
+          <article class="info-surface-card">
+            <h4>Tujuan Loost And Found</h4>
+            <p>Mempermudah pencarian barang serta membantu proses pelaporan dan verifikasi barang melalui petugas sekolah</p>
+          </article>
+
+          <article class="info-surface-card">
+            <h4>Fitur Utama</h4>
+            <p>Pencarian barang, Daftar Barang Hilang dan ditemukan , Notifikasi verifikasi , Verifikasi Petugas</p>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      function sinkronkanNavbarRole() {
+        if (window.LostFoundRole && typeof window.LostFoundRole.applyRoleNav === "function") {
+          window.LostFoundRole.applyRoleNav();
+        }
+        let role = "user";
+        try {
+          const aktif = JSON.parse(localStorage.getItem("lostFoundActiveUser") || "null");
+          role = (aktif && aktif.role) ? aktif.role : (localStorage.getItem("lostFoundRole") || "user");
+        } catch (e) {
+          role = localStorage.getItem("lostFoundRole") || "user";
+        }
+        const isAdmin = String(role).trim().toLowerCase() === "admin";
+        ["navAdmin", "navLaporan"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.style.setProperty("display", isAdmin ? "" : "none", "important");
+          }
+        });
+      }
+
+      sinkronkanNavbarRole();
+      if (window.LostFoundNotifStore && typeof window.LostFoundNotifStore.getAll === "function") {
+        window.LostFoundNotifStore.getAll();
+      }
+
+      let activeUser = null;
+      try {
+        const raw = localStorage.getItem("lostFoundActiveUser");
+        if (raw) {
+          activeUser = JSON.parse(raw);
+        }
+      } catch (e) {}
+
+      const storedRole = window.LostFoundRole && typeof window.LostFoundRole.getRole === "function"
+        ? window.LostFoundRole.getRole()
+        : (localStorage.getItem("lostFoundRole") || "user");
+      const isAdmin = String(storedRole).trim().toLowerCase() === "admin";
+
+      const namaAkun = activeUser && activeUser.nama
+        ? String(activeUser.nama).trim()
+        : (isAdmin ? "Petugas Admin" : "Guest");
+
+      const nisAkun = activeUser && activeUser.nis
+        ? String(activeUser.nis).trim()
+        : (isAdmin ? "admin" : "-");
+
+      const roleLabel = isAdmin ? "Admin (Petugas)" : "User (Siswa)";
+      const roleDetailValue = isAdmin ? "Admin" : "User";
+      const subRoleText = nisAkun && nisAkun !== "-"
+        ? `${roleLabel} • NIS: ${nisAkun}`
+        : roleLabel;
+
+      document.getElementById("profileDisplayName").textContent = namaAkun;
+      document.getElementById("profileDisplayRole").textContent = subRoleText;
+      document.getElementById("akunDetailName").textContent = namaAkun;
+      document.getElementById("akunDetailRole").textContent = subRoleText;
+      document.getElementById("akunFieldNama").textContent = namaAkun;
+      document.getElementById("akunFieldNis").textContent = nisAkun;
+      document.getElementById("akunFieldRole").textContent = roleDetailValue;
+
+      const badgeEl = document.getElementById("profileRoleBadge");
+      const badgeTextEl = document.getElementById("profileRoleBadgeText");
+      const badgeIconEl = document.getElementById("profileRoleIcon");
+      if (badgeEl && badgeTextEl) {
+        badgeEl.classList.remove("role-user", "role-admin");
+        badgeEl.classList.add(isAdmin ? "role-admin" : "role-user");
+        badgeTextEl.textContent = isAdmin ? "Mode Admin" : "Mode User";
+        if (badgeIconEl) {
+          badgeIconEl.className = isAdmin ? "fa-solid fa-user-tie" : "fa-solid fa-user";
+        }
+      }
+
+      const profilMainView = document.getElementById("profilMainView");
+      const subViews = document.querySelectorAll(".profile-subview");
+      const backMainProfileArrow = document.getElementById("backMainProfileArrow");
+      const bantuanSearchInput = document.getElementById("bantuanSearchInput");
+      const bantuanFaqCards = document.querySelectorAll("#bantuanFaqList .bantuan-faq-card");
+      const btnLogoutProfile = document.getElementById("btnLogoutProfile");
+      const btnLogOutPrimary = document.getElementById("btnLogOutPrimary");
+      const btnLogOutAkunView = document.getElementById("btnLogOutAkunView");
+
+      function jalankanLogOut() {
+        if (window.LostFoundRole && typeof window.LostFoundRole.logout === "function") {
+          window.LostFoundRole.logout();
+          return;
+        }
+        try {
+          localStorage.removeItem("lostFoundActiveUser");
+          localStorage.removeItem("lostFoundRole");
+        } catch (err) {}
+        window.location.href = "login.html";
+      }
+
+      function bukaSubHalaman(idSub) {
+        if (profilMainView) profilMainView.style.display = "none";
+        subViews.forEach((sec) => {
+          sec.style.display = sec.id === idSub ? "block" : "none";
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function kembaliKeProfilUtama() {
+        subViews.forEach((sec) => {
+          sec.style.display = "none";
+        });
+        if (profilMainView) profilMainView.style.display = "block";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.querySelectorAll(".profile-menu-card[data-open-sub]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          bukaSubHalaman(btn.dataset.openSub);
+        });
+      });
+
+      document.querySelectorAll("[data-back-profile]").forEach((btn) => {
+        btn.addEventListener("click", kembaliKeProfilUtama);
+      });
+
+      if (backMainProfileArrow) {
+        backMainProfileArrow.addEventListener("click", () => {
+          window.location.href = isAdmin ? "admin.html" : "beranda.html";
+        });
+      }
+
+      if (btnLogoutProfile) {
+        btnLogoutProfile.addEventListener("click", (e) => {
+          e.preventDefault();
+          jalankanLogOut();
+        });
+      }
+
+      if (btnLogOutPrimary) {
+        btnLogOutPrimary.addEventListener("click", jalankanLogOut);
+      }
+
+      if (btnLogOutAkunView) {
+        btnLogOutAkunView.addEventListener("click", jalankanLogOut);
+      }
+
+      if (bantuanSearchInput) {
+        bantuanSearchInput.addEventListener("input", () => {
+          const keyword = bantuanSearchInput.value.trim().toLowerCase();
+          bantuanFaqCards.forEach((card) => {
+            const teks = card.textContent.toLowerCase();
+            card.style.display = teks.includes(keyword) ? "block" : "none";
+          });
+        });
+      }
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "lostFoundRole" || e.key === "lostFoundActiveUser") {
+          sinkronkanNavbarRole();
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>
