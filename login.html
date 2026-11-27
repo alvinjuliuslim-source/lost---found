@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login &amp; Daftar - Lost and Found</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: #d9dbdd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background-color: #ffffff;
+      border-radius: 14px;
+      padding: 30px 28px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .auth-header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: #273746;
+      margin-bottom: 6px;
+    }
+
+    .auth-header p {
+      font-size: 13px;
+      color: #5b646e;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background-color: #eceff2;
+      padding: 4px;
+      border-radius: 9px;
+      margin-bottom: 18px;
+      gap: 4px;
+    }
+
+    .auth-tab-btn {
+      padding: 9px 12px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: #4b5563;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .auth-tab-btn.active {
+      background-color: #273746;
+      color: #ffffff;
+    }
+
+    .alert-banner {
+      display: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .alert-banner.show {
+      display: flex;
+    }
+
+    .alert-banner.error {
+      background-color: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #b91c1c;
+    }
+
+    .alert-banner.success {
+      background-color: #dcfce7;
+      border: 1px solid #86efac;
+      color: #15803d;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #273746;
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 11px 40px 11px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #1e293b;
+      transition: border-color 0.2s ease;
+    }
+
+    .input-wrap input:focus {
+      outline: none;
+      border-color: #273746;
+    }
+
+    .nis-match-box {
+      margin-top: 7px;
+      padding: 8px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .nis-match-box.found {
+      display: flex;
+      background-color: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+    }
+
+    .nis-match-box.not-found {
+      display: flex;
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background-color: #273746;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-submit:hover {
+      background-color: #1b2631;
+    }
+
+    .auth-footer-text {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 13px;
+      color: #5b646e;
+    }
+
+    .auth-switch-link {
+      background: none;
+      border: none;
+      color: #273746;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="auth-card">
+    <div class="auth-header">
+      <h1>Lost &amp; Found</h1>
+      <p id="authSubtitle">Masukkan NIS yang sudah terdaftar dan dibuatkan akunnya</p>
+    </div>
+
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tab-btn active" id="tabLogin" role="tab">Masuk</button>
+      <button type="button" class="auth-tab-btn" id="tabRegister" role="tab">Daftar</button>
+    </div>
+
+    <div class="alert-banner error" id="alertBanner" role="alert">
+      <i class="fa-solid fa-circle-exclamation" id="alertIcon"></i>
+      <span id="alertText"></span>
+    </div>
+
+    <!-- FORM LOGIN -->
+    <form id="loginForm" autocomplete="off">
+      <div class="form-group">
+        <label for="loginNis">NIS</label>
+        <div class="input-wrap">
+          <input type="text" id="loginNis" placeholder="Masukkan NIS Anda" required>
+        </div>
+        <div class="nis-match-box" id="nisMatchBox">
+          <i class="fa-solid fa-user-check" id="nisMatchIcon"></i>
+          <span id="nisMatchText"></span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <div class="input-wrap">
+          <input type="password" id="loginPassword" placeholder="Masukkan Password" required>
+          <button type="button" class="toggle-pass" data-target="loginPassword" aria-label="Tampilkan password">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit">Masuk</button>
+
+      <div class="auth-footer-text">
+        NIS sudah ada di list tapi belum punya nama/akun?
+        <button type="button" class="auth-switch-link" id="goRegister">Daftar di sini</button>
+      </div>
+    </form>
+
+    <!-- FORM DAFTAR -->
+    <form id="registerForm" style="display: none;" autocomplete="off">
+      <div class="form-group">
+        <label for="regNama">Nama (Buat Sendiri)</label>
+        <div class="input-wrap">
+          <input type="text" id="regNama" placeholder="Ketik nama akun Anda sendiri" required>
+        </div>
+        <div class="nis-match-box" id="regNamaMatchBox">
+          <i class="fa-solid fa-user-lock" id="regNamaMatchIcon"></i>
+          <span id="regNamaMatchText"></span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="regNis">NIS Terdaftar</label>
+        <div class="input-wrap">
+          <input type="text" id="regNis" placeholder="Masukkan NIS yang ada di list" required>
+        </div>
+        <div class="nis-match-box" id="regNisMatchBox">
+          <i class="fa-solid fa-id-card" id="regNisMatchIcon"></i>
+          <span id="regNisMatchText"></span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="regPassword">Password</label>
+        <div class="input-wrap">
+          <input type="password" id="regPassword" placeholder="Buat Password" required>
+          <button type="button" class="toggle-pass" data-target="regPassword" aria-label="Tampilkan password">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-submit">Daftar Akun</button>
+
+      <div class="auth-footer-text">
+        Sudah punya akun?
+        <button type="button" class="auth-switch-link" id="goLogin">Masuk di sini</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // =========================================================================
+    // TEMPAT LIST NIS TERDAFTAR (TAMBAH / EDIT NIS, NAMA, PASSWORD, ROLE DI SINI)
+    // =========================================================================
+    const NIS_TERDAFTAR = [
+      { nis: "admin", role: "admin", namaBawaan: "Petugas Admin", passwordBawaan: "123", autoAktif: true },
+      { nis: "2026001", role: "user" },
+      { nis: "2026002", role: "user" },
+      { nis: "2026003", role: "user" },
+      { nis: "2026004", role: "user" },
+    ];
+
+    const STORAGE_REGISTERED_ACCOUNTS_KEY = "lostFoundRegisteredAccounts";
+    const STORAGE_USED_NAMES_KEY = "lostFoundUsedNamesList";
+    const STORAGE_USED_NIS_KEY = "lostFoundUsedNisList";
+
+    function normalText(val) {
+      return String(val || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function cariEntryNis(nisInput) {
+      const clean = normalText(nisInput);
+      if (!clean) return null;
+      return (
+        NIS_TERDAFTAR.find(
+          (item) => normalText(item.nis) === clean
+        ) || null
+      );
+    }
+
+    function muatAkunTerdaftar() {
+      let tersimpan = [];
+      try {
+        const raw = localStorage.getItem(STORAGE_REGISTERED_ACCOUNTS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) tersimpan = parsed;
+        }
+      } catch (e) {}
+
+      const hasil = [...tersimpan];
+      NIS_TERDAFTAR.forEach((entry) => {
+        if (entry.autoAktif && entry.namaBawaan && entry.passwordBawaan) {
+          const sudahAda = hasil.some(
+            (u) => normalText(u.nis) === normalText(entry.nis)
+          );
+          if (!sudahAda) {
+            hasil.unshift({
+              nis: entry.nis,
+              nama: entry.namaBawaan,
+              password: entry.passwordBawaan,
+              role: entry.role || "user"
+            });
+          }
+        }
+      });
+
+      return hasil;
+    }
+
+    function muatListTerpakai(storageKey, fallbackFromAccountsField) {
+      let list = [];
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) list = parsed.slice();
+        }
+      } catch (e) {}
+
+      if (fallbackFromAccountsField) {
+        const accounts = muatAkunTerdaftar();
+        accounts.forEach((acc) => {
+          const v = acc[fallbackFromAccountsField];
+          if (v && !list.some((x) => normalText(x) === normalText(v))) {
+            list.push(String(v).trim());
+          }
+        });
+      }
+
+      return list;
+    }
+
+    function namaSudahTerpakai(namaInput) {
+      const clean = normalText(namaInput);
+      if (!clean) return false;
+      const usedNames = muatListTerpakai(STORAGE_USED_NAMES_KEY, "nama");
+      return usedNames.some((n) => normalText(n) === clean);
+    }
+
+    function nisSudahTerpakai(nisInput) {
+      const clean = normalText(nisInput);
+      if (!clean) return false;
+      const usedNis = muatListTerpakai(STORAGE_USED_NIS_KEY, "nis");
+      return usedNis.some((id) => normalText(id) === clean);
+    }
+
+    function catatKeListTerpakai(storageKey, nilaiAsli, fallbackField) {
+      const list = muatListTerpakai(storageKey, fallbackField);
+      if (!list.some((x) => normalText(x) === normalText(nilaiAsli))) {
+        list.push(String(nilaiAsli).trim());
+      }
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function simpanAkunDanKunci(akunBaru) {
+      const tersimpan = muatAkunTerdaftar();
+      const idx = tersimpan.findIndex(
+        (u) => normalText(u.nis) === normalText(akunBaru.nis)
+      );
+      if (idx >= 0) {
+        tersimpan[idx] = akunBaru;
+      } else {
+        tersimpan.push(akunBaru);
+      }
+
+      try {
+        localStorage.setItem(STORAGE_REGISTERED_ACCOUNTS_KEY, JSON.stringify(tersimpan));
+      } catch (e) {}
+
+      catatKeListTerpakai(STORAGE_USED_NAMES_KEY, akunBaru.nama, "nama");
+      catatKeListTerpakai(STORAGE_USED_NIS_KEY, akunBaru.nis, "nis");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const tabLogin = document.getElementById("tabLogin");
+      const tabRegister = document.getElementById("tabRegister");
+      const goRegister = document.getElementById("goRegister");
+      const goLogin = document.getElementById("goLogin");
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+      const loginNis = document.getElementById("loginNis");
+      const loginPassword = document.getElementById("loginPassword");
+      const nisMatchBox = document.getElementById("nisMatchBox");
+      const nisMatchIcon = document.getElementById("nisMatchIcon");
+      const nisMatchText = document.getElementById("nisMatchText");
+      const regNama = document.getElementById("regNama");
+      const regNis = document.getElementById("regNis");
+      const regPassword = document.getElementById("regPassword");
+      const regNamaMatchBox = document.getElementById("regNamaMatchBox");
+      const regNamaMatchIcon = document.getElementById("regNamaMatchIcon");
+      const regNamaMatchText = document.getElementById("regNamaMatchText");
+      const regNisMatchBox = document.getElementById("regNisMatchBox");
+      const regNisMatchIcon = document.getElementById("regNisMatchIcon");
+      const regNisMatchText = document.getElementById("regNisMatchText");
+      const authSubtitle = document.getElementById("authSubtitle");
+      const alertBanner = document.getElementById("alertBanner");
+      const alertIcon = document.getElementById("alertIcon");
+      const alertText = document.getElementById("alertText");
+
+      function cariAkunLoginByNis(nisInput) {
+        const clean = normalText(nisInput);
+        if (!clean) return null;
+        return (
+          muatAkunTerdaftar().find(
+            (akun) => normalText(akun.nis) === clean
+          ) || null
+        );
+      }
+
+      function perbaruiPreviewLogin() {
+        const val = loginNis.value.trim();
+        nisMatchBox.classList.remove("found", "not-found");
+
+        if (!val) {
+          nisMatchText.textContent = "";
+          return;
+        }
+
+        const akun = cariAkunLoginByNis(val);
+        if (akun && akun.nama) {
+          const labelRole = akun.role === "admin" ? "Admin" : "User";
+          nisMatchBox.classList.add("found");
+          nisMatchIcon.className = "fa-solid fa-user-check";
+          nisMatchText.textContent = `Nama akun: ${akun.nama} (${labelRole})`;
+        } else {
+          const diList = cariEntryNis(val);
+          nisMatchBox.classList.add("not-found");
+          nisMatchIcon.className = "fa-solid fa-user-xmark";
+          nisMatchText.textContent = diList
+            ? "NIS ada di list, tapi nama & akun belum dibuat — silakan Daftar dulu"
+            : "NIS tidak ada di list terdaftar";
+        }
+      }
+
+      function perbaruiPreviewNamaDaftar() {
+        const val = regNama.value.trim();
+        regNamaMatchBox.classList.remove("found", "not-found");
+
+        if (!val) {
+          regNamaMatchText.textContent = "";
+          return;
+        }
+
+        if (namaSudahTerpakai(val)) {
+          regNamaMatchBox.classList.add("not-found");
+          regNamaMatchIcon.className = "fa-solid fa-ban";
+          regNamaMatchText.textContent = "Nama sudah terpakai dan tidak bisa dipakai lagi";
+        } else {
+          regNamaMatchBox.classList.add("found");
+          regNamaMatchIcon.className = "fa-solid fa-check";
+          regNamaMatchText.textContent = "Nama tersedia (akan dikunci setelah daftar)";
+        }
+      }
+
+      function perbaruiPreviewNisDaftar() {
+        const val = regNis.value.trim();
+        regNisMatchBox.classList.remove("found", "not-found");
+
+        if (!val) {
+          regNisMatchText.textContent = "";
+          return;
+        }
+
+        const entry = cariEntryNis(val);
+        if (!entry) {
+          regNisMatchBox.classList.add("not-found");
+          regNisMatchIcon.className = "fa-solid fa-circle-xmark";
+          regNisMatchText.textContent = "NIS tidak terdaftar di list";
+          return;
+        }
+
+        if (nisSudahTerpakai(val)) {
+          regNisMatchBox.classList.add("not-found");
+          regNisMatchIcon.className = "fa-solid fa-lock";
+          regNisMatchText.textContent = `NIS ${entry.nis} sudah pernah didaftarkan dan tidak bisa dipakai lagi`;
+          return;
+        }
+
+        regNisMatchBox.classList.add("found");
+        regNisMatchIcon.className = "fa-solid fa-circle-check";
+        regNisMatchText.textContent = `NIS ${entry.nis} terdaftar di list (Role: ${entry.role})`;
+      }
+
+      function tampilkanAlert(tipe, pesan) {
+        alertBanner.classList.remove("error", "success");
+        alertBanner.classList.add("show", tipe);
+        alertText.textContent = pesan;
+        alertIcon.className =
+          tipe === "success" ? "fa-solid fa-circle-check" : "fa-solid fa-circle-exclamation";
+      }
+
+      function sembunyikanAlert() {
+        alertBanner.classList.remove("show", "error", "success");
+      }
+
+      function switchMode(mode) {
+        sembunyikanAlert();
+        if (mode === "register") {
+          tabRegister.classList.add("active");
+          tabLogin.classList.remove("active");
+          loginForm.style.display = "none";
+          registerForm.style.display = "block";
+          authSubtitle.textContent = "Buat nama & password menggunakan NIS yang ada di list";
+          perbaruiPreviewNamaDaftar();
+          perbaruiPreviewNisDaftar();
+        } else {
+          tabLogin.classList.add("active");
+          tabRegister.classList.remove("active");
+          registerForm.style.display = "none";
+          loginForm.style.display = "block";
+          authSubtitle.textContent = "Masukkan NIS yang sudah terdaftar dan dibuatkan akunnya";
+          perbaruiPreviewLogin();
+        }
+      }
+
+      tabLogin.addEventListener("click", () => switchMode("login"));
+      tabRegister.addEventListener("click", () => switchMode("register"));
+      goRegister.addEventListener("click", () => switchMode("register"));
+      goLogin.addEventListener("click", () => switchMode("login"));
+
+      loginNis.addEventListener("input", () => {
+        sembunyikanAlert();
+        perbaruiPreviewLogin();
+      });
+
+      regNama.addEventListener("input", () => {
+        sembunyikanAlert();
+        perbaruiPreviewNamaDaftar();
+      });
+
+      regNis.addEventListener("input", () => {
+        sembunyikanAlert();
+        perbaruiPreviewNisDaftar();
+      });
+
+      document.querySelectorAll(".toggle-pass").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.target;
+          const inputEl = document.getElementById(targetId);
+          if (!inputEl) return;
+          const isPass = inputEl.type === "password";
+          inputEl.type = isPass ? "text" : "password";
+          btn.innerHTML = isPass
+            ? '<i class="fa-solid fa-eye-slash"></i>'
+            : '<i class="fa-solid fa-eye"></i>';
+        });
+      });
+
+      [loginPassword, regPassword].forEach((inp) => {
+        if (inp) inp.addEventListener("input", sembunyikanAlert);
+      });
+
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const nisMasuk = loginNis.value.trim();
+        const passMasuk = loginPassword.value;
+        const akunDitemukan = cariAkunLoginByNis(nisMasuk);
+
+        if (!akunDitemukan || !akunDitemukan.nama) {
+          perbaruiPreviewLogin();
+          const diList = cariEntryNis(nisMasuk);
+          tampilkanAlert(
+            "error",
+            diList
+              ? "Login gagal! NIS ada di list, tetapi nama/akun belum dibuat. Silakan Daftar dulu."
+              : "Login gagal! NIS tidak terdaftar di dalam list."
+          );
+          return;
+        }
+
+        if (String(akunDitemukan.password) !== String(passMasuk)) {
+          tampilkanAlert("error", `Login gagal! Password untuk ${akunDitemukan.nama} salah.`);
+          return;
+        }
+
+        const roleFinal = akunDitemukan.role === "admin" ? "admin" : "user";
+        const sesiUser = {
+          nama: akunDitemukan.nama,
+          nis: akunDitemukan.nis,
+          role: roleFinal
+        };
+
+        try {
+          localStorage.setItem("lostFoundRole", roleFinal);
+          localStorage.setItem("lostFoundActiveUser", JSON.stringify(sesiUser));
+        } catch (err) {}
+
+        if (roleFinal === "admin") {
+          window.location.href = "admin.html";
+        } else {
+          window.location.href = "beranda.html";
+        }
+      });
+
+      registerForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const namaInput = regNama.value.trim();
+        const nisInput = regNis.value.trim();
+        const passwordInput = regPassword.value;
+
+        if (!namaInput || !nisInput || !passwordInput) {
+          tampilkanAlert("error", "Lengkapi Nama, NIS, dan Password terlebih dahulu.");
+          return;
+        }
+
+        if (namaSudahTerpakai(namaInput)) {
+          perbaruiPreviewNamaDaftar();
+          tampilkanAlert("error", "Pendaftaran gagal! Nama tersebut sudah terpakai dan tidak bisa dipakai lagi.");
+          return;
+        }
+
+        const entryList = cariEntryNis(nisInput);
+        if (!entryList) {
+          perbaruiPreviewNisDaftar();
+          tampilkanAlert("error", "Pendaftaran gagal! NIS tidak masuk dalam list terdaftar.");
+          return;
+        }
+
+        if (nisSudahTerpakai(nisInput)) {
+          perbaruiPreviewNisDaftar();
+          tampilkanAlert("error", "Pendaftaran gagal! NIS tersebut sudah pernah didaftarkan dan tidak bisa dipakai lagi.");
+          return;
+        }
+
+        const roleFinal = entryList.role === "admin" ? "admin" : "user";
+        const akunBaru = {
+          nama: namaInput,
+          nis: entryList.nis,
+          password: passwordInput,
+          role: roleFinal
+        };
+
+        simpanAkunDanKunci(akunBaru);
+        registerForm.reset();
+        perbaruiPreviewNamaDaftar();
+        perbaruiPreviewNisDaftar();
+        switchMode("login");
+        loginNis.value = entryList.nis;
+        perbaruiPreviewLogin();
+        tampilkanAlert("success", `Akun "${namaInput}" berhasil dibuat! Sekarang Anda bisa login memakai NIS tersebut.`);
+      });
+    });
+  </script>
+
+</body>
+</html>
